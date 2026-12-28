@@ -30,7 +30,7 @@
 :root {
     --ground: #f4f7f5; --panel: #ffffff; --ink: #14211b; --mute: #4c5c54; --line: #d8e0db; --edge: #75857c;
     --up: #0b6b4f; --down: #c93418; --wait: #8a5a00; --info: #2f5fb3;
-    --up-wash: #e2f0ea; --down-wash: #fbe9e4; --wait-wash: #f7eeda; --info-wash: #e6edf9; --on: #ffffff;
+    --up-wash: #e2f0ea; --down-wash: #fdf0ec; --wait-wash: #f7eeda; --info-wash: #e6edf9; --on: #ffffff;
     /* La chute accélère puis rebondit un peu ; la remontée dépasse légèrement avant de se poser. */
     --fall: linear(0, 0.03 12%, 0.13 26%, 0.33 40%, 0.64 53%, 1 64%, 0.955 72%, 0.94 77%, 0.96 83%, 1 91%, 0.992 95%, 1);
     --rise: linear(0, 0.18 10%, 0.52 24%, 0.86 38%, 1.05 50%, 1.075 57%, 1.04 68%, 0.992 80%, 0.994 88%, 1);

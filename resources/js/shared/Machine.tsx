@@ -67,6 +67,13 @@ const FIGURES: Record<MachineType, { w: number; h: number; art: ReactNode }> = {
     },
 };
 
+// Contour de la couveuse, pour que la chute pilotée au défilement garde toujours un point au sol.
+const HULL = [[31, 110], [89, 110], [14, 58], [14, 63], [106, 58], [106, 63], [21, 35], [25, 24], [36, 20], [84, 20], [95, 24], [99, 35], [94, 89], [26, 89]] as const;
+function groundShift(pivot: number, turn: number) {
+    const a = (turn * Math.PI) / 2;
+    return -Math.max(...HULL.map(([x, y]) => (x - pivot) * Math.sin(a) + (y - 110) * Math.cos(a)));
+}
+
 export const STATUS_LABEL: Record<MachineStatus, string> = { in_service: 'En service', degraded: 'Marche mal', down: 'En panne', retired: 'Réformée' };
 
 type Props = { type: MachineType; status: MachineStatus; size?: number | string; stale?: boolean; title?: string; ground?: boolean; angle?: number; className?: string };
@@ -75,7 +82,7 @@ type Props = { type: MachineType; status: MachineStatus; size?: number | string;
 export function Machine({ type, status, size = 64, stale, title, ground, angle, className = '' }: Props) {
     const f = FIGURES[type] ?? FIGURES.monitor;
     const vars = { width: size, height: size, '--rx': 60 + f.w / 2, '--sx': -(f.w + f.h) / 2 } as CSSProperties;
-    const driven = angle === undefined ? undefined : { transform: `translateX(${(-(f.w + f.h) / 2) * angle}px) rotate(${90 * angle}deg)`, transition: 'none' };
+    const driven = angle === undefined ? undefined : { transform: `translate(${(-(f.w + f.h) / 2) * angle}px, ${groundShift(60 + f.w / 2, angle)}px) rotate(${90 * angle}deg)`, transition: 'none' };
     return (
         <svg className={`mach shrink-0 ${className}`} viewBox="0 0 120 120" style={vars} data-status={status} data-stale={stale ? 'true' : undefined} role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : true}>
             {ground && <path d="M2 112h116" stroke="var(--edge)" strokeWidth="2" strokeLinecap="round" />}

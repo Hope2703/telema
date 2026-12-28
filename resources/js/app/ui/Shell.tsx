@@ -68,7 +68,8 @@ export function Plain({ title, children }: { title: string; children: ReactNode 
     return (
         <div className="mx-auto flex min-h-dvh max-w-md flex-col px-4 py-5"><Head title={title} />
             <Link href="/" className="self-start"><Logo /></Link>
-            <main className="flex-1 py-8"><h1 className="mb-6 text-3xl">{title}</h1>{flash.ok && <p role="status" className="mb-5 rounded-xl bg-up-wash p-4 font-bold text-up">{flash.ok}</p>}{children}</main>
+            <main className="flex-1 py-8"><h1 className="mb-6 text-3xl">{title}</h1>{/* Une adresse inconnue n'a pas de session : pas de « flash ». */}
+                {flash?.ok && <p role="status" className="mb-5 rounded-xl bg-up-wash p-4 font-bold text-up">{flash.ok}</p>}{children}</main>
             <footer className="text-center text-sm text-mute">Démonstration non officielle, données fictives</footer>
         </div>
     );

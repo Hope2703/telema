@@ -13,7 +13,7 @@ export default defineConfig({
     workers: 1,
     timeout: 60_000,
     expect: { timeout: 8_000 },
-    reporter: 'line',
+    reporter: 'list',
     use: { baseURL: `http://localhost:${port}`, locale: 'fr-FR', timezoneId: 'Africa/Kinshasa', viewport: { width: 1440, height: 900 }, trace: 'retain-on-failure' },
     webServer: { command: 'node scripts/e2e-server.mjs', url: `http://localhost:${port}/up`, env, timeout: 60_000, reuseExistingServer: true },
 });

@@ -40,22 +40,24 @@ export default function Home({ demoToken }: { demoToken: string | null }) {
         <div className="overflow-x-clip"><Head title="Quand une machine tombe, quelqu'un doit le savoir" />
             <header className="relative z-20 mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 sm:px-8">
                 <Logo />
-                <nav aria-label="Principal" className="flex items-center gap-1 sm:gap-3"><a href="/signaler" className="btn btn-quiet">Signaler une panne</a>{auth ? <a href={{ admin: '/comptes', agency: '/national', manager: '/hopital', technician: '/terrain' }[auth.role]} className="btn btn-plain">Mon espace</a> : <Link href="/connexion" className="btn btn-plain">Se connecter</Link>}</nav>
+                <nav aria-label="Principal" className="flex items-center gap-1 sm:gap-3"><a href="/signaler" className="btn btn-quiet max-sm:hidden">Signaler une panne</a>{auth ? <a href={{ admin: '/comptes', agency: '/national', manager: '/hopital', technician: '/terrain' }[auth.role]} className="btn btn-plain">Mon espace</a> : <Link href="/connexion" className="btn btn-plain">Se connecter</Link>}</nav>
             </header>
             <main>
                 <section ref={scene} className="relative -mt-20">
                     {/* La machine reste en place pendant que le texte avance ; la ligne de sol traverse tout l'écran. */}
-                    <div className="pointer-events-none sticky top-0 h-dvh" aria-hidden="true">
+                    <div className="pointer-events-none sticky top-0 h-dvh max-md:z-20" aria-hidden="true">
+                        {/* Téléphone : le texte disparaît derrière la machine au lieu de la traverser. */}
+                        <div className="absolute inset-x-0 bottom-0 h-[42dvh] bg-linear-to-b from-transparent to-ground to-20% md:hidden" style={{ opacity: Math.min(1, p / 0.06) }} />
                         <div className="absolute inset-x-0 bottom-[9vh] h-[3px] bg-ink md:bottom-[16vh]" />
-                        <div className="absolute bottom-[9vh] left-1/2 w-[min(58vw,34vh)] -translate-x-1/2 md:right-[7vw] md:bottom-[16vh] md:left-auto md:w-[min(40vw,66vh)] md:translate-x-0">
+                        <div className="absolute bottom-[9vh] left-1/2 w-[min(58vw,34vh,calc(100dvh-29rem))] -translate-x-1/2 md:right-[7vw] md:bottom-[16vh] md:left-auto md:w-[min(40vw,66vh)] md:translate-x-0">
                             <Machine type="incubator" status={status} angle={angle} size="100%" className="aspect-square h-auto! translate-y-[7.4%]" />
                         </div>
                     </div>
                     <div className="relative z-10 -mt-[100dvh]">
-                        <div className="mx-auto flex min-h-dvh max-w-7xl flex-col px-4 pt-28 sm:px-8 md:justify-center md:pt-4 md:pb-[14vh]">
+                        <div className="mx-auto flex min-h-dvh max-w-7xl flex-col px-4 pt-24 sm:px-8 md:justify-center md:pt-4 md:pb-[14vh]">
                             <h1 className="max-w-[13ch] text-[clamp(2.6rem,1.4rem+5vw,5.6rem)] leading-[0.98] font-extrabold tracking-[-0.035em]">Quand une machine tombe, quelqu’un doit le savoir.</h1>
                             <p className="mt-5 max-w-[34ch] text-xl md:mt-7">Telema montre quelles machines sont debout dans les hôpitaux, et prévient celui qui répare.</p>
-                            {demoToken && <div className="mt-6 flex flex-wrap items-center gap-2 md:mt-8"><Link href="/demo" className="btn btn-main min-h-14 px-7 text-lg">Voir la démonstration</Link></div>}
+                            <div className="mt-6 flex flex-wrap items-center gap-2 md:mt-8">{demoToken && <Link href="/demo" className="btn btn-main min-h-14 px-7 text-lg">Voir la démonstration</Link>}</div>
                         </div>
                         <ol>
                             {STEPS.map(([title, text], i) => (
@@ -79,7 +81,7 @@ export default function Home({ demoToken }: { demoToken: string | null }) {
                 </section>
                 {demoToken && <section className="mx-auto max-w-7xl px-4 py-16 sm:px-8 md:py-24"><h2 className="max-w-[18ch] text-[clamp(2rem,1.5rem+2vw,3.2rem)] font-extrabold">Essayez avec une couveuse fictive.</h2><div className="mt-6 flex flex-wrap gap-3"><Link href="/demo" className="btn btn-main min-h-14 px-7 text-lg">Ouvrir la démonstration</Link><a href={`/m/${demoToken}`} className="btn btn-plain min-h-14 px-7 text-lg">Signaler une panne fictive</a></div></section>}
             </main>
-            <footer className="border-t border-line px-4 py-6 text-center text-sm text-mute">Démonstration non officielle, données fictives. Contours des provinces : geoBoundaries et contributeurs OpenStreetMap (ODbL).</footer>
+            <footer className="border-t border-line px-4 py-6 text-center text-sm text-mute"><p className="mb-2 sm:hidden"><a href="/signaler" className="btn btn-quiet">Signaler une panne</a></p>Démonstration non officielle, données fictives. Contours des provinces : geoBoundaries et contributeurs OpenStreetMap (ODbL).</footer>
         </div>
     );
 }

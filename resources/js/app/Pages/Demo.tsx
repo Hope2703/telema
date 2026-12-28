@@ -65,7 +65,7 @@ export default function Demo({ initial, definitions, machine, qr, url, localUrl 
         { title: 'Une couveuse s\'arrête', text: 'Hôpital Démo Mosala. L\'infirmière scanne le QR code collé sur la machine. Aucun compte, aucune application à installer.', seconds: 9, run: async () => { setSelected(null); setOffline(false); await post('/demo/etape', { step: 'prepare' }); await reload(); } },
         { title: 'Le réseau est coupé', text: 'Dans la salle, rien ne passe. Le téléphone garde la page et le signalement marche quand même.', seconds: 8, run: () => setOffline(true) },
         { title: 'Deux appuis suffisent', text: 'Elle dit que la machine ne marche plus, puis choisit ce qu\'elle voit : elle chauffe trop.', seconds: 9, run: async () => { await tap('down'); await wait(1200); await tap('symptom:overheating'); } },
-        { title: 'Le signalement attend', text: 'Il est gardé dans ce téléphone. À droite, la couveuse est encore debout : l\'agence ne sait rien.', seconds: 9, run: async () => { await tap('send'); setSelected(machine.hospital_id); } },
+        { title: 'Le signalement attend', text: 'Il est gardé dans ce téléphone. Sur l\'écran de l\'agence, la couveuse est encore debout.', seconds: 9, run: async () => { await tap('send'); setSelected(machine.hospital_id); } },
         { title: 'Le réseau revient', text: 'L\'envoi part seul, une seule fois. La carte réagit aussitôt.', seconds: 8, run: async () => { setOffline(false); await until(() => latest.current.star?.incident != null); } },
         { title: 'C\'était la dernière debout', text: 'Telema compte les couveuses de cet hôpital : zéro en service. L\'alerte montre la plus proche, à confirmer par téléphone.', seconds: 13 },
         { title: 'Le responsable assigne', text: 'Il confirme la panne et choisit un technicien. Sur son téléphone, l\'infirmière suit la réparation.', seconds: 8, run: async () => { say('tap', 'follow'); await post('/demo/etape', { step: 'assign' }); } },
@@ -110,7 +110,7 @@ export default function Demo({ initial, definitions, machine, qr, url, localUrl 
                     <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
                         <div className="min-w-0 flex-1 basis-80 lg:min-h-24" aria-live="polite">
                             {step ? <div key={index} className="enter"><p className="text-sm font-bold text-mute">{index! + 1} sur {steps.length}</p><h1 className="text-[clamp(1.6rem,1.2rem+1.4vw,2.4rem)]">{step.title}</h1><p className="mt-1 max-w-3xl text-lg">{step.text}</p></div>
-                                : <><h1 className="text-[clamp(1.6rem,1.2rem+1.4vw,2.4rem)]">Du téléphone à la carte, en direct</h1><p className="mt-1 max-w-3xl text-lg">À gauche, le téléphone d'une infirmière. À droite, l'écran de l'agence. Tout est réel : appuyez vous-même, ou regardez l'histoire de 90 secondes.</p></>}
+                                : <><h1 className="text-[clamp(1.6rem,1.2rem+1.4vw,2.4rem)]">Du téléphone à la carte, en direct</h1><p className="mt-1 max-w-3xl text-lg">Le téléphone d'une infirmière, et l'écran de l'agence nationale. Tout est réel : appuyez vous-même, ou regardez l'histoire de 90 secondes.</p></>}
                             {error && <p role="alert" className="mt-2 font-bold text-down">{error}</p>}
                         </div>
                         <div className="flex flex-wrap gap-2">

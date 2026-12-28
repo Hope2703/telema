@@ -1,8 +1,8 @@
 import { expect, type Browser, type BrowserContext, type Page } from '@playwright/test';
 
-export type Who = 'agence' | 'responsable' | 'technicien';
-const BUTTON = { agence: /^Agence/, responsable: /Mosala/, technicien: /^Technicien/ };
-export const HOME = { agence: '/national', responsable: '/hopital', technicien: '/terrain' };
+export type Who = 'admin' | 'agence' | 'responsable' | 'technicien';
+const BUTTON = { admin: /^Administrateur/, agence: /^Agence/, responsable: /Mosala/, technicien: /^Technicien/ };
+export const HOME = { admin: '/comptes', agence: '/national', responsable: '/hopital', technicien: '/terrain' };
 
 export async function login(page: Page, who: Who) {
     await page.goto('/connexion');
