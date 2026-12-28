@@ -1,0 +1,74 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\Role;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
+
+/** @property Role $role */
+#[Hidden(['password', 'remember_token'])]
+class User extends Authenticatable
+{
+    use HasApiTokens, Notifiable;
+
+    protected $fillable = ['name', 'email', 'password', 'role', 'hospital_id', 'phone', 'is_active', 'notify_email', 'notify_sms'];
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'role' => Role::class,
+            'is_active' => 'boolean',
+            'notify_email' => 'boolean',
+            'notify_sms' => 'boolean',
+        ];
+    }
+
+    /** @return BelongsTo<Hospital, $this> */
+    public function hospital(): BelongsTo
+    {
+        return $this->belongsTo(Hospital::class);
+    }
+
+    /** @return HasMany<Incident, $this> */
+    public function assigned(): HasMany
+    {
+        return $this->hasMany(Incident::class, 'assigned_to');
+    }
+
+    public function isAgency(): bool
+    {
+        return $this->role === Role::Agency;
+    }
+
+    public function isManager(): bool
+    {
+        return $this->role === Role::Manager;
+    }
+
+    public function isTechnician(): bool
+    {
+        return $this->role === Role::Technician;
+    }
+
+    /** L'agence voit tout ; les autres, leur hôpital seulement. */
+    public function canSeeHospital(?int $hospitalId): bool
+    {
+        return $this->isAgency() || ($hospitalId !== null && $this->hospital_id === $hospitalId);
+    }
+
+    public function homePath(): string
+    {
+        return match ($this->role) {
+            Role::Technician => '/terrain',
+            Role::Manager => '/hopital',
+            Role::Agency => '/national',
+        };
+    }
+}

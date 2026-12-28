@@ -1,0 +1,533 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "API Telema",
+    "version": "1.0.0",
+    "description": "API en lecture seule. Démonstration non officielle, données fictives. Un jeton ne voit que ce que voit son propriétaire."
+  },
+  "servers": [
+    {
+      "url": "/api"
+    }
+  ],
+  "security": [
+    {
+      "bearer": []
+    }
+  ],
+  "paths": {
+    "/v1/machines": {
+      "get": {
+        "summary": "Liste des machines",
+        "description": "Droit demandé : machines:read",
+        "operationId": "listMachines",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "incubator",
+                "oxygen_concentrator",
+                "monitor",
+                "ultrasound",
+                "autoclave",
+                "vaccine_fridge",
+                "xray",
+                "generator"
+              ]
+            },
+            "description": "Type de machine"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "in_service",
+                "degraded",
+                "down",
+                "retired"
+              ]
+            },
+            "description": "État"
+          },
+          {
+            "name": "hospital_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Hôpital"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Page"
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "description": "Taille de page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Réussi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Machine"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton absent, expiré ou supprimé"
+          },
+          "403": {
+            "description": "Le jeton n’a pas ce droit"
+          },
+          "429": {
+            "description": "Plus de 60 appels par minute"
+          }
+        }
+      }
+    },
+    "/v1/machines/{machine}": {
+      "get": {
+        "summary": "Une machine",
+        "description": "Droit demandé : machines:read",
+        "operationId": "getMachine",
+        "parameters": [
+          {
+            "name": "machine",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Numéro de la machine"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Réussi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Machine"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton absent, expiré ou supprimé"
+          },
+          "403": {
+            "description": "Le jeton n’a pas ce droit"
+          },
+          "404": {
+            "description": "Machine inconnue, ou hors de vos droits"
+          },
+          "429": {
+            "description": "Plus de 60 appels par minute"
+          }
+        }
+      }
+    },
+    "/v1/machines/{machine}/fhir": {
+      "get": {
+        "summary": "Une machine au format FHIR R4 (Device)",
+        "description": "Droit demandé : machines:read. Device.status ne décrit pas une panne : lisez l’extension operational-state.",
+        "operationId": "getMachineFhir",
+        "parameters": [
+          {
+            "name": "machine",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Numéro de la machine"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Réussi",
+            "content": {
+              "application/fhir+json": {
+                "schema": {
+                  "type": "object",
+                  "description": "Ressource FHIR R4 Device"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton absent, expiré ou supprimé"
+          },
+          "403": {
+            "description": "Le jeton n’a pas ce droit"
+          },
+          "404": {
+            "description": "Machine inconnue, ou hors de vos droits"
+          },
+          "429": {
+            "description": "Plus de 60 appels par minute"
+          }
+        }
+      }
+    },
+    "/v1/hospitals": {
+      "get": {
+        "summary": "Hôpitaux et disponibilité sur 30 jours",
+        "description": "Droit demandé : hospitals:read. availability_30d est vide si l’échantillon est trop petit.",
+        "operationId": "listHospitals",
+        "responses": {
+          "200": {
+            "description": "Réussi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Hospital"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton absent, expiré ou supprimé"
+          },
+          "403": {
+            "description": "Le jeton n’a pas ce droit"
+          },
+          "429": {
+            "description": "Plus de 60 appels par minute"
+          }
+        }
+      }
+    },
+    "/v1/incidents": {
+      "get": {
+        "summary": "Liste des pannes",
+        "description": "Droit demandé : incidents:read",
+        "operationId": "listIncidents",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "reported",
+                "confirmed",
+                "assigned",
+                "in_progress",
+                "waiting_part",
+                "repaired",
+                "verified",
+                "rejected",
+                "reopened"
+              ]
+            },
+            "description": "État"
+          },
+          {
+            "name": "open",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Seulement les pannes ouvertes"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Page"
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "description": "Taille de page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Réussi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Incident"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton absent, expiré ou supprimé"
+          },
+          "403": {
+            "description": "Le jeton n’a pas ce droit"
+          },
+          "429": {
+            "description": "Plus de 60 appels par minute"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Machine": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "hospital_id": {
+            "type": "integer"
+          },
+          "code": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "incubator",
+              "oxygen_concentrator",
+              "monitor",
+              "ultrasound",
+              "autoclave",
+              "vaccine_fridge",
+              "xray",
+              "generator"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "brand": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "serial": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "service": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "in_service",
+              "degraded",
+              "down",
+              "retired"
+            ]
+          },
+          "under_watch": {
+            "type": "boolean"
+          },
+          "next_maintenance_on": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          },
+          "updated_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "Hospital": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "province_code": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "lat": {
+            "type": "number"
+          },
+          "lng": {
+            "type": "number"
+          },
+          "standing": {
+            "type": "integer"
+          },
+          "down": {
+            "type": "integer"
+          },
+          "availability_30d": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "last_update_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "stale": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Incident": {
+        "type": "object",
+        "properties": {
+          "ref": {
+            "type": "string"
+          },
+          "machine_id": {
+            "type": "integer"
+          },
+          "hospital_id": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "reported",
+              "confirmed",
+              "assigned",
+              "in_progress",
+              "waiting_part",
+              "repaired",
+              "verified",
+              "rejected",
+              "reopened"
+            ]
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "down",
+              "degraded"
+            ]
+          },
+          "symptom": {
+            "type": "string"
+          },
+          "first_reported_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "verified_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "Meta": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer"
+          },
+          "pages": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}

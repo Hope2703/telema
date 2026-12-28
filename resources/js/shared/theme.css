@@ -1,0 +1,107 @@
+@import 'tailwindcss';
+@source '../';
+
+@font-face { font-family: 'Bricolage'; src: url('@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: 'Atkinson'; src: url('@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Atkinson'; src: url('@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+    --color-ground: var(--ground);
+    --color-panel: var(--panel);
+    --color-ink: var(--ink);
+    --color-mute: var(--mute);
+    --color-line: var(--line);
+    --color-edge: var(--edge);
+    --color-up: var(--up);
+    --color-down: var(--down);
+    --color-wait: var(--wait);
+    --color-info: var(--info);
+    --color-up-wash: var(--up-wash);
+    --color-down-wash: var(--down-wash);
+    --color-wait-wash: var(--wait-wash);
+    --color-info-wash: var(--info-wash);
+    --color-on: var(--on);
+    --font-title: 'Bricolage', system-ui, sans-serif;
+    --font-sans: 'Atkinson', system-ui, sans-serif;
+}
+
+:root {
+    --ground: #f4f7f5; --panel: #ffffff; --ink: #14211b; --mute: #4c5c54; --line: #d8e0db; --edge: #75857c;
+    --up: #0b6b4f; --down: #c93418; --wait: #8a5a00; --info: #2f5fb3;
+    --up-wash: #e2f0ea; --down-wash: #fbe9e4; --wait-wash: #f7eeda; --info-wash: #e6edf9; --on: #ffffff;
+    /* La chute accélère puis rebondit un peu ; la remontée dépasse légèrement avant de se poser. */
+    --fall: linear(0, 0.03 12%, 0.13 26%, 0.33 40%, 0.64 53%, 1 64%, 0.955 72%, 0.94 77%, 0.96 83%, 1 91%, 0.992 95%, 1);
+    --rise: linear(0, 0.18 10%, 0.52 24%, 0.86 38%, 1.05 50%, 1.075 57%, 1.04 68%, 0.992 80%, 0.994 88%, 1);
+    --glide: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dark {
+    --ground: #0d1512; --panel: #141f1a; --ink: #e8f0eb; --mute: #a3b4ab; --line: #26352d; --edge: #6f8479;
+    --up: #56cfa3; --down: #ff8468; --wait: #e8b04a; --info: #97b8f5;
+    --up-wash: #14322a; --down-wash: #3a1c15; --wait-wash: #33270f; --info-wash: #1b2942; --on: #0d1512;
+    color-scheme: dark;
+}
+
+@layer base {
+    html { font-family: var(--font-sans); background: var(--ground); color: var(--ink); -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+    body { min-height: 100dvh; background: var(--ground); font-size: 1rem; line-height: 1.5; overflow-wrap: break-word; }
+    h1, h2, h3 { font-family: var(--font-title); font-weight: 700; line-height: 1.12; letter-spacing: -0.018em; text-wrap: balance; }
+    p { text-wrap: pretty; }
+    button, [role='button'], summary, label[for] { cursor: pointer; }
+    button:disabled { cursor: not-allowed; }
+    :focus-visible { outline: 3px solid var(--info); outline-offset: 2px; border-radius: 6px; }
+    [hidden] { display: none !important; }
+    input, textarea { font: inherit; }
+}
+
+@layer components {
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3rem; padding: 0.6rem 1.15rem; border-radius: 10px; font-weight: 700; line-height: 1.2; text-align: center; transition: background-color 160ms, border-color 160ms, transform 160ms var(--glide); }
+    .btn:active:not(:disabled) { transform: translateY(1px) scale(0.99); }
+    .btn:disabled { opacity: 0.55; }
+    .btn-main { background: var(--up); color: var(--on); }
+    .btn-main:hover:not(:disabled) { background: color-mix(in oklab, var(--up), var(--ink) 18%); }
+    .btn-danger { background: var(--down); color: var(--on); }
+    .btn-danger:hover:not(:disabled) { background: color-mix(in oklab, var(--down), var(--ink) 18%); }
+    .btn-plain { border: 1px solid var(--edge); background: var(--panel); color: var(--ink); }
+    .btn-plain:hover:not(:disabled) { border-color: var(--ink); }
+    .btn-quiet { color: var(--ink); text-decoration: underline; text-underline-offset: 0.25em; text-decoration-color: var(--edge); padding-inline: 0.5rem; }
+    .btn-quiet:hover { text-decoration-color: currentColor; }
+    @media (min-width: 64rem) and (pointer: fine) { .btn { min-height: 2.75rem; } }
+    .field { width: 100%; min-height: 3rem; padding: 0.6rem 0.85rem; border-radius: 10px; border: 1px solid var(--edge); background: var(--panel); color: var(--ink); }
+    .field:hover { border-color: var(--ink); }
+    .field::placeholder { color: var(--mute); opacity: 1; }
+    .field[aria-invalid='true'] { border-color: var(--down); border-width: 2px; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+    .link { text-decoration: underline; text-underline-offset: 0.22em; text-decoration-color: var(--edge); }
+    .link:hover { text-decoration-color: currentColor; }
+}
+
+/* --- La signature : une machine debout, qui tombe, puis se relève --- */
+.mach { display: block; overflow: visible; color: var(--ink); --tone: var(--up); }
+.mach[data-status='degraded'] { --tone: var(--wait); }
+.mach[data-status='down'] { --tone: var(--down); }
+.mach[data-status='retired'], .mach[data-stale='true'] { --tone: var(--edge); color: var(--edge); }
+.mach .fig { transform-box: view-box; transform-origin: calc(var(--rx) * 1px) 110px; transform: translateX(0) rotate(0deg); transition: transform 460ms var(--rise); }
+.mach[data-status='degraded'] .fig { transform: translateX(0) rotate(7deg); transition: transform 380ms var(--rise); }
+.mach[data-status='down'] .fig { transform: translateX(calc(var(--sx) * 1px)) rotate(90deg); transition: transform 480ms var(--fall); }
+.mach[data-status='retired'] .fig { opacity: 0.6; }
+.mach .b { fill: currentColor; }
+.mach .s { fill: color-mix(in oklab, currentColor 14%, var(--panel)); }
+.mach .o { fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.mach .os { fill: none; stroke: color-mix(in oklab, currentColor 30%, var(--panel)); stroke-width: 3; stroke-linecap: round; }
+.mach .a { fill: var(--tone); transition: fill 300ms; }
+.mach .ao { fill: none; stroke: var(--tone); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; transition: stroke 300ms; }
+
+@keyframes enter { from { opacity: 0; transform: translateY(8px); } }
+.enter { animation: enter 320ms var(--glide) backwards; }
+@keyframes pulse-ring { from { transform: scale(0.7); opacity: 0.75; } to { transform: scale(2.1); opacity: 0; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin 900ms linear infinite; }
+@keyframes shimmer { 50% { opacity: 0.45; } }
+.skeleton { background: var(--line); border-radius: 8px; animation: shimmer 1.4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    .mach .fig { transition: none !important; }
+}

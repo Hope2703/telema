@@ -1,0 +1,17 @@
+# Décisions
+
+| # | Décision | Raison |
+|---|---|---|
+| 1 | Nom : **Telema** | « Debout / lève-toi » en lingala, court, prononçable partout. La disponibilité du nom (marque, domaine) reste à vérifier. |
+| 2 | Deux applications React : `field` (terrain, hors ligne) et `app` (Inertia) | Poids et fonctionnement sans réseau. |
+| 3 | Le temps réel envoie seulement « quelque chose a changé » ; l'écran relit ensuite les données | Un seul chemin pour le direct et le repli à 15 s, et aucune donnée sensible dans les messages. |
+| 4 | Index unique partiel en base : une seule panne ouverte par machine | La règle tient même si deux requêtes arrivent en même temps. |
+| 5 | Une panne « marche mal » laisse la machine « debout, à surveiller » | Elle rend encore service. L'alerte maximale ne part que pour un arrêt. |
+| 6 | Types vitaux : couveuse, concentrateur d'oxygène, moniteur, groupe électrogène | Leur arrêt menace un patient en quelques minutes. Réglable dans `config/telema.php`. |
+| 7 | Un signalement hors ligne plus ancien que la remise en service rejoint l'ancienne panne | Sinon une machine réparée retomberait à tort. |
+| 8 | L'heure du téléphone est corrigée avec l'écart mesuré à l'envoi | Beaucoup de téléphones ont une heure fausse. |
+| 9 | L'agence lit tout mais ne change pas l'état d'une panne | La responsabilité reste à l'hôpital. |
+| 10 | Contours des provinces : geoBoundaries (OpenStreetMap), licence ODbL, simplifiés | 26 provinces, licence ouverte, attribution affichée sur la carte. |
+| 11 | Un conflit hors ligne ne bloque pas : les deux versions restent dans le journal, le responsable tranche | Rien n'est perdu. |
+| 12 | Pourcentages masqués sous 30 jours-machine observés ; délai médian masqué sous 5 remises en service | Un chiffre sur trois pannes trompe. |
+| 13 | Pas de Docker, e-mails de test dans MailHog, déploiement reporté | Demande du porteur du projet. |
