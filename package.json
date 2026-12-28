@@ -9,7 +9,8 @@
     "build": "vite build",
     "types": "tsc --noEmit",
     "test": "vitest run",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "captures": "node scripts/captures.mjs"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^6.0.2",

@@ -65,10 +65,13 @@ export default function National({ initial, filters, definitions, provinces, typ
                 <div className="flex min-h-12 items-center sm:ml-auto">{live}</div>
             </div>
             <Figures s={s} definitions={definitions} />
-            {max.length > 0 && <section aria-label="Alertes maximales" className="mt-5 grid gap-3 xl:grid-cols-2">{max.map((a) => <MaxAlert key={a.id} alert={a} onShow={() => { setSelected(a.hospital.id); document.getElementById('carte')?.scrollIntoView({ block: 'center' }); }} />)}</section>}
             <div className="mt-5 grid gap-5 xl:grid-cols-[1fr_22rem]">
                 <div id="carte" className="panel overflow-hidden"><MapView hospitals={s.hospitals} selected={selected} onSelect={setSelected} link={link} province={filters.province} className="h-[clamp(24rem,70vh,46rem)]" /></div>
-                <section className="panel flex flex-col overflow-hidden xl:max-h-[clamp(24rem,70vh,46rem)]"><h2 className="border-b border-line px-4 py-3 text-lg">Derniers événements</h2><div className="overflow-y-auto" tabIndex={0} role="region" aria-label="Flux des événements"><Feed s={s} limit={30} /></div></section>
+                {/* Petit écran : l'alerte passe avant la carte. Grand écran : elle reste à côté, sans la repousser. */}
+                <div className="contents xl:flex xl:flex-col xl:gap-5">
+                {max.length > 0 && <section aria-label="Alertes maximales" className="grid gap-3 max-xl:order-first">{max.map((a) => <MaxAlert key={a.id} alert={a} onShow={() => { setSelected(a.hospital.id); document.getElementById('carte')?.scrollIntoView({ block: 'center' }); }} />)}</section>}
+                <section className={`panel flex flex-col overflow-hidden ${max.length ? 'xl:max-h-80' : 'xl:max-h-[clamp(24rem,70vh,46rem)]'}`}><h2 className="border-b border-line px-4 py-3 text-lg">Derniers événements</h2><div className="overflow-y-auto" tabIndex={0} role="region" aria-label="Flux des événements"><Feed s={s} limit={30} /></div></section>
+                </div>
             </div>
             <section className="mt-8"><h2 className="mb-3 flex text-xl">{summary(s.hospitals.length)}<Definition label="Disponibilité" text={definitions.availability ?? ''} /></h2><div className="panel overflow-hidden">{s.hospitals.length ? <HospitalList hospitals={s.hospitals} selected={selected} onSelect={setSelected} /> : <p className="p-6 text-mute">Aucun hôpital ne correspond à ces filtres.</p>}</div></section>
         </Shell>

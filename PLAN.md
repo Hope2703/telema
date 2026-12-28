@@ -12,8 +12,10 @@
 | 4 | Carte, temps réel, alertes | Scénarios 5, 8, 11 |
 | 5 | `/demo` et page d'accueil | Histoire jouée dans un navigateur, scénario 10 |
 | 6 | Inventaire, CSV, étiquettes, maintenance, rapports | Scénario 9 |
-| 7 | API et FHIR | OpenAPI, validateur FHIR |
+| 7 | API et FHIR | OpenAPI, contrôle de structure FHIR R4 |
 | 8 | Sécurité, accessibilité | axe, scénario 12 |
+| 9 | Administrateur, comptes de test (demande ajoutée) | Tests des droits, connexion de chaque rôle |
+| 10 | Documents et captures | Relecture |
 
 ## Contradictions relevées dans la demande, et solution retenue
 

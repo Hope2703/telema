@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => reset(page));
 test('moments 1 et 3 : le signalement fait réagir la carte aussitôt et désigne la machine la plus proche', async ({ browser, page: phone }) => {
     const { page: agency, context } = await as(browser, 'agence');
     await expect(agency.getByText('En direct', { exact: true })).toBeVisible();
-    await expect(agency.getByRole('button', { name: /Mosala, Kinshasa : 1 en panne/ })).toBeVisible({ timeout: 15_000 });
+    await expect(agency.getByRole('button', { name: /Mosala ?, Kinshasa : +1 en panne/ })).toBeVisible({ timeout: 15_000 });
 
     await phone.setViewportSize({ width: 360, height: 740 });
     await phone.goto('/');
@@ -20,7 +20,7 @@ test('moments 1 et 3 : le signalement fait réagir la carte aussitôt et désign
     console.log(`Signalement complet : ${started - t0} ms ; de « Envoyer » à l'alerte nationale : ${Date.now() - started} ms`);
     await expect(alert).toContainText('Hôpital Démo Lisanga');
     await expect(alert).toContainText('À confirmer par téléphone avant tout déplacement');
-    await expect(agency.getByRole('button', { name: /Mosala, Kinshasa : 2 en panne/ })).toBeVisible();
+    await expect(agency.getByRole('button', { name: /Mosala ?, Kinshasa : +2 en panne/ })).toBeVisible();
     await alert.getByText('Pourquoi cette alerte ?').click();
     await expect(alert).toContainText('0 debout sur 2');
     await context.close();

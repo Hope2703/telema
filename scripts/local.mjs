@@ -9,7 +9,7 @@ import { at, phpEnv, readEnv, root, startCluster, stopCluster } from './env.mjs'
 
 const busy = (port) => new Promise((ok) => { const s = connect(port, '127.0.0.1'); s.once('connect', () => { s.destroy(); ok(true); }); s.once('error', () => ok(false)); });
 
-if (!existsSync(at('.env')) || !existsSync(at('public', 'build', 'manifest.json'))) { console.error('Première fois ? Lancez : composer install, npm install, npm run setup, puis npm run build'); process.exit(1); }
+if (!existsSync(at('.env')) || !existsSync(at('public', 'build', 'manifest.json'))) { console.error('Première fois ? Lancez : composer install, npm install, puis npm run setup'); process.exit(1); }
 const file = readEnv();
 const port = Number(process.env.PORT ?? new URL(file.APP_URL).port ?? 8000) || 8000;
 const ws = Number(process.env.REVERB_SERVER_PORT ?? file.REVERB_SERVER_PORT ?? 8081);

@@ -52,5 +52,8 @@ if (password !== e.DB_PASSWORD) writeEnv({ DB_PASSWORD: password });
 
 must(php(['artisan', 'config:clear', '-q']), 'La configuration est illisible.');
 must(php(['artisan', 'migrate', '--force']), 'Les tables n\'ont pas pu être créées.');
-if (readEnv().DEMO_MODE === 'true') must(php(['artisan', 'telema:demo-reset']), 'Les données de démonstration n\'ont pas été créées.');
+if (readEnv().DEMO_MODE === 'true') must(php(['artisan', 'db:seed', '--force']), 'Les données et les comptes de test n\'ont pas été créés.');
+// Le site compilé : une seule commande, identique sous Windows, macOS et Linux.
+if (!existsSync(at('node_modules', 'vite', 'bin', 'vite.js'))) { console.error('\nLancez : npm install, puis npm run build'); process.exit(1); }
+must(spawnSync(process.execPath, [at('node_modules', 'vite', 'bin', 'vite.js'), 'build', '--logLevel', 'warn'], { cwd: root, stdio: 'inherit' }), 'Le site n\'a pas pu être compilé.');
 console.log('\nPrêt. Lancez : npm run local');
