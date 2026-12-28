@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "local": "node scripts/local.mjs",
     "dev": "vite",
     "build": "vite build",
     "types": "tsc --noEmit",

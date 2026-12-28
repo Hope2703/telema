@@ -105,3 +105,11 @@
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
     .mach .fig { transition: none !important; }
 }
+
+/* Commandes de la carte, aux couleurs de l'application */
+.maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib { background: color-mix(in oklab, var(--panel) 88%, transparent); color: var(--mute); font-family: var(--font-sans); }
+.maplibregl-ctrl-attrib a { color: var(--ink) !important; text-decoration: underline; }
+.maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-group { background: var(--panel); border: 1px solid var(--edge); border-radius: 10px; box-shadow: none; overflow: hidden; }
+.maplibregl-ctrl-group button { width: 40px !important; height: 40px !important; }
+.maplibregl-ctrl-group button + button { border-color: var(--line) !important; }
+.dark .maplibregl-ctrl-icon { filter: invert(1); }

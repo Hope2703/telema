@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Enums\IncidentStatus;
-use App\Enums\MachineStatus;
 use App\Models\Hospital;
 use App\Models\Incident;
 use App\Models\Machine;
@@ -54,9 +53,8 @@ class DemoController
         $step = $request->validate(['step' => ['required', 'in:prepare,assign,start,repair,verify']])['step'];
         $machine = $this->star();
         if ($step === 'prepare') {
-            if ($machine->status !== MachineStatus::InService) {
-                $world->reset();
-            }
+            // Chaque récit part des mêmes données, quoi qu'aient fait les visiteurs précédents.
+            $world->reset();
 
             return $this->data();
         }
