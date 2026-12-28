@@ -17,7 +17,7 @@ class MonthlyReport
     public function build(Carbon $month, User $user): array
     {
         [$from, $to] = $this->bounds($month);
-        $ids = $user->isAgency() ? null : [$user->hospital_id ?? -1];
+        $ids = $user->seesAllHospitals() ? null : [$user->hospital_id ?? -1];
         $availability = $this->statistics->availabilityByHospital($from, $to, $ids);
 
         $incidents = Incident::query()->visibleTo($user)->with('machine:id,type')->where('status', '!=', IncidentStatus::Rejected)
@@ -32,7 +32,7 @@ class MonthlyReport
             ])->all();
 
         return [
-            'scope' => $user->isAgency() ? 'Tous les hôpitaux' : $user->hospital?->name,
+            'scope' => $user->seesAllHospitals() ? 'Tous les hôpitaux' : $user->hospital?->name,
             'incidents' => $incidents->count(),
             'closed' => Incident::query()->visibleTo($user)->where('status', IncidentStatus::Verified)->whereBetween('verified_at', [$from, $to])->count(),
             'recovery' => $this->statistics->medianRecovery($from, $to, $ids),

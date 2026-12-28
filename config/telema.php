@@ -4,6 +4,9 @@ return [
     // Mode présentation. À false : /demo, comptes en un clic et réinitialisation n'existent plus.
     'demo_mode' => (bool) env('DEMO_MODE', false),
 
+    // Mot de passe commun des comptes de test. Il ne protège rien : ces comptes sont fermés dès que DEMO_MODE=false.
+    'demo_password' => 'Telema-Demo-2026',
+
     // Jeton du QR « à scanner » affiché dans /demo.
     'demo_hospital' => 'Hôpital Démo Mosala',
 

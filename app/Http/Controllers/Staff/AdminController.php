@@ -17,7 +17,7 @@ use Inertia\Inertia;
 use Inertia\Response;
 use Laravel\Sanctum\PersonalAccessToken;
 
-/** Comptes, hôpitaux, réglages et jetons d'API : réservés à l'agence. */
+/** Comptes, hôpitaux, réglages et jetons d'API : l'agence gère les comptes, l'administrateur gère tout. */
 class AdminController
 {
     public function users(Request $request): Response
@@ -28,10 +28,10 @@ class AdminController
         return Inertia::render('Users', [
             'page' => ['rows' => collect($page->items())->map(fn (User $u) => [
                 'id' => $u->id, 'name' => $u->name, 'email' => $u->email, 'role' => $u->role->value, 'roleLabel' => $u->role->label(), 'hospital' => $u->hospital?->name,
-                'hospital_id' => $u->hospital_id, 'phone' => $u->phone, 'active' => $u->is_active, 'me' => $u->is($request->user()),
+                'hospital_id' => $u->hospital_id, 'phone' => $u->phone, 'active' => $u->is_active, 'me' => $u->is($request->user()), 'locked' => $u->isAdmin() && ! $request->user()->isAdmin(),
             ]), 'current' => $page->currentPage(), 'last' => $page->lastPage(), 'total' => $page->total()],
             'q' => $q, 'hospitals' => Hospital::query()->orderBy('name')->get(['id', 'name']),
-            'roles' => array_map(fn (Role $r) => ['value' => $r->value, 'label' => $r->label()], Role::cases()),
+            'roles' => array_map(fn (Role $r) => ['value' => $r->value, 'label' => $r->label()], $this->assignable($request)),
         ]);
     }
 
@@ -44,9 +44,10 @@ class AdminController
 
     public function updateUser(Request $request, User $user): RedirectResponse
     {
+        $this->protectAdmins($request, $user);
         $data = $this->userData($request, $user);
         $active = $request->boolean('active');
-        if ($user->is($request->user()) && (! $active || $data['role'] !== Role::Agency->value)) {
+        if ($user->is($request->user()) && (! $active || $data['role'] !== $user->role->value)) {
             return back()->withErrors(['rule' => 'Vous ne pouvez pas retirer vos propres droits.']);
         }
         $user->update([...$data, 'is_active' => $active]);
@@ -58,9 +59,23 @@ class AdminController
         return back()->with('ok', 'Compte enregistré.');
     }
 
-    public function inviteUser(User $user): RedirectResponse
+    public function inviteUser(Request $request, User $user): RedirectResponse
     {
+        $this->protectAdmins($request, $user);
+
         return back()->with('ok', "Nouveau lien pour {$user->name}.")->with('secret', $this->invite($user));
+    }
+
+    /** Sans cette règle, l'agence pourrait se fabriquer un lien de mot de passe d'administrateur. */
+    private function protectAdmins(Request $request, User $target): void
+    {
+        abort_if($target->isAdmin() && ! $request->user()->isAdmin(), 403, 'Seul un administrateur modifie un compte administrateur.');
+    }
+
+    /** @return list<Role> */
+    private function assignable(Request $request): array
+    {
+        return array_values(array_filter(Role::cases(), fn (Role $r) => $r !== Role::Admin || $request->user()->isAdmin()));
     }
 
     /** Lien à usage unique pour choisir son mot de passe : envoyé par e-mail et montré une fois. */
@@ -78,11 +93,11 @@ class AdminController
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:190', Rule::unique('users')->ignore($user)],
-            'role' => ['required', Rule::enum(Role::class)],
-            'hospital_id' => ['nullable', 'required_unless:role,agency', 'integer', 'exists:hospitals,id'],
+            'role' => ['required', Rule::enum(Role::class)->only($this->assignable($request))],
+            'hospital_id' => ['nullable', 'required_unless:role,agency,admin', 'integer', 'exists:hospitals,id'],
             'phone' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9 ]{6,}$/'],
         ]);
-        if ($data['role'] === Role::Agency->value) {
+        if (Role::from($data['role'])->isNational()) {
             $data['hospital_id'] = null;
         }
 

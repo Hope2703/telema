@@ -1,5 +1,6 @@
 import { Machine, STATUS_LABEL } from '@/shared/Machine';
 import { ago, percent, plural } from '@/shared/text';
+import { Link } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
 import type { AlertT, HospitalPoint, Sister, Snapshot } from '../types';
 import { Count, Definition, Recovery, Sisters, Why } from './kit';
@@ -66,6 +67,7 @@ function HospitalDetail({ h }: { h: HospitalPoint }) {
         <div className="enter px-4 pb-4">
             <dl className="grid grid-cols-2 gap-2 text-sm"><div><dt className="text-mute">Disponibilité, 30 jours</dt><dd className="text-base font-bold">{percent(h.availability)}</dd></div><div><dt className="text-mute">Pannes ouvertes</dt><dd className="text-base font-bold">{h.open}</dd></div></dl>
             <ul className="mt-3 flex flex-wrap gap-x-1 gap-y-2">{h.machines.map((m) => <li key={m.id} title={`${m.name} : ${STATUS_LABEL[m.status]}`}><Machine type={m.type} status={m.status} stale={h.stale} size={42} ground title={`${m.name} : ${STATUS_LABEL[m.status]}`} /></li>)}</ul>
+            <Link href={`/hopitaux/${h.id}`} className="link mt-2 inline-flex min-h-11 items-center font-bold">Ouvrir la fiche de l'hôpital</Link>
         </div>
     );
 }

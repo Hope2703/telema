@@ -10,8 +10,8 @@ use App\Models\Machine;
 use App\Models\Setting;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Random\Engine\Mt19937;
 use Random\Randomizer;
 
@@ -33,6 +33,8 @@ class DemoWorld
         ['Hôpital Démo Mwinda', 'CD-KE', 'Mbuji-Mayi', -6.1400, 23.6000, ['incubator' => 1, 'oxygen_concentrator' => 1, 'monitor' => 1, 'ultrasound' => 1, 'generator' => 1]],
         ['Hôpital Démo Bosembo', 'CD-SK', 'Bukavu', -2.5000, 28.8600, ['incubator' => 1, 'oxygen_concentrator' => 1, 'vaccine_fridge' => 1, 'generator' => 1]],
     ];
+
+    public const EMAIL_DOMAIN = '@demo.telema.test';
 
     // Marques inventées. Service et fréquence de maintenance par type.
     private const CATALOG = [
@@ -91,7 +93,6 @@ class DemoWorld
         $this->machineId = $this->incidentId = 0;
         $start = $this->now->copy()->subMonths(6);
 
-        $password = password_hash(Str::random(40), PASSWORD_BCRYPT, ['cost' => 4]);
         foreach (self::HOSPITALS as $i => [$name, $province, $city, $lat, $lng]) {
             $this->rows['hospitals'][] = [
                 'id' => $i + 1, 'name' => $name, 'province_code' => $province, 'city' => $city, 'lat' => $lat, 'lng' => $lng,
@@ -101,13 +102,7 @@ class DemoWorld
                 'created_at' => $start, 'updated_at' => $start,
             ];
         }
-        $this->user('Agence Démo', 'agence', 'agency', null, 1, $password);
-        foreach (self::MANAGERS as $i => $first) {
-            $this->user("{$first} Démo", 'responsable'.($i + 1), 'manager', $i + 1, 2 + $i, $password);
-        }
-        foreach (self::TECHNICIANS as $i => [$first, $hospital]) {
-            $this->user("{$first} Démo", 'technicien'.($i + 1), 'technician', $hospital + 1, 10 + $i, $password);
-        }
+        $this->rows['users'] = $this->accounts($this->now);
 
         foreach (self::HOSPITALS as $h => [, , , , , $fleet]) {
             foreach ($fleet as $type => $count) {
@@ -130,12 +125,34 @@ class DemoWorld
         DB::table('settings')->insert(['key' => 'emergency_phone', 'value' => json_encode('+243 000 000 000')]);
     }
 
-    private function user(string $name, string $login, string $role, ?int $hospital, int $id, string $password): void
+    /** @return list<array<string, mixed>> les 20 comptes de test : un administrateur, l'agence, un responsable par hôpital, dix techniciens */
+    private function accounts(Carbon $now): array
     {
-        $this->rows['users'][] = [
-            'id' => $id, 'name' => $name, 'email' => "{$login}@demo.telema.test", 'password' => $password, 'role' => $role, 'hospital_id' => $hospital,
-            'phone' => sprintf('+243 000 000 %03d', $id), 'is_active' => true, 'created_at' => $this->now, 'updated_at' => $this->now,
-        ];
+        $password = Hash::make(config('telema.demo_password'));
+        $list = [['Agence Démo', 'agence', 'agency', null]];
+        foreach (self::MANAGERS as $i => $first) {
+            $list[] = ["{$first} Démo", 'responsable'.($i + 1), 'manager', $i + 1];
+        }
+        foreach (self::TECHNICIANS as $i => [$first, $hospital]) {
+            $list[] = ["{$first} Démo", 'technicien'.($i + 1), 'technician', $hospital + 1];
+        }
+        $list[] = ['Admin Démo', 'admin', 'admin', null];
+
+        return array_map(fn (int $i, array $a) => [
+            'id' => $i + 1, 'name' => $a[0], 'email' => $a[1].self::EMAIL_DOMAIN, 'password' => $password, 'role' => $a[2], 'hospital_id' => $a[3],
+            'phone' => sprintf('+243 000 000 %03d', $i + 1), 'is_active' => true, 'created_at' => $now, 'updated_at' => $now,
+        ], array_keys($list), $list);
+    }
+
+    /** Remet les comptes de test sans toucher aux hôpitaux, aux machines ni aux autres comptes. */
+    public function restoreAccounts(): int
+    {
+        if (! config('telema.demo_mode') || ! Setting::query()->whereKey('demo_world')->exists()) {
+            throw new BusinessRuleException('Les comptes de test n\'existent que dans la base de démonstration.', 'not_demo');
+        }
+        $rows = array_map(fn (array $row) => array_diff_key($row, ['id' => 0]), $this->accounts(now()));
+
+        return DB::table('users')->upsert($rows, ['email'], ['name', 'password', 'role', 'hospital_id', 'phone', 'is_active', 'updated_at']);
     }
 
     private function machine(int $hospital, MachineType $type, int $n, int $count, Carbon $start): void

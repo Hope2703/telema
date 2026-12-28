@@ -2,7 +2,7 @@ import type { Reverb } from '@/shared/live';
 import type { MachineStatus, MachineType } from '@/shared/Machine';
 
 export type Shared = {
-    auth: { name: string; role: 'technician' | 'manager' | 'agency'; roleLabel: string; hospital: { id: number; name: string } | null; unread: number } | null;
+    auth: { name: string; role: 'technician' | 'manager' | 'agency' | 'admin'; roleLabel: string; hospital: { id: number; name: string } | null; unread: number } | null;
     flash: { ok: string | null; secret: string | null }; demo: boolean; reverb: Reverb; errors: Record<string, string>;
 };
 export type Paged<T> = { rows: T[]; current: number; last: number; total: number };

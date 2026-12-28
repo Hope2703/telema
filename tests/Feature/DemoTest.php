@@ -74,7 +74,8 @@ test('chaque page s\'ouvre avec les données de démonstration', function (strin
         $this->get($url)->assertOk();
     }
 })->with([
-    ['agence', ['/national', '/national/donnees?type=incubator&state=down&province=CD-KN', '/hopitaux', '/hopitaux/1', '/comptes', '/reglages', '/api-jetons', '/api-documentation', '/pannes', '/machines/1', '/maintenance', '/alertes', '/alertes?voir=passees', '/rapports', '/rapports/pdf', '/notifications']],
+    ['admin', ['/comptes', '/hopitaux', '/hopitaux/1', '/reglages', '/api-jetons', '/api-documentation', '/national']],
+    ['agence', ['/national', '/national/donnees?type=incubator&state=down&province=CD-KN', '/hopitaux/1', '/comptes', '/pannes', '/machines/1', '/maintenance', '/alertes', '/alertes?voir=passees', '/rapports', '/rapports/pdf', '/notifications']],
     ['responsable1', ['/hopital', '/pannes?state=closed', '/machines?q=couv', '/machines/ajouter', '/machines/1/modifier', '/importer', '/importer/modele', '/etiquettes', '/etiquettes/pdf?ids[]=1&ids[]=2', '/rapports/pdf', '/machines/1/fhir']],
     ['technicien1', ['/terrain', '/terrain/panne/XXXX', '/terrain/donnees', '/notifications']],
 ]);

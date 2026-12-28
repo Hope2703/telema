@@ -22,7 +22,8 @@ const env = { ...phpEnv(), APP_URL: ip ? `http://${ip}:${port}` : `http://localh
 const ours = startCluster(file.DB_PORT);
 const host = ip ? '0.0.0.0' : '127.0.0.1';
 const jobs = {
-    site: ['-S', `${ip ? '0.0.0.0' : 'localhost'}:${port}`, '-t', at('public'), at('vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php')],
+    // Le cache de code divise par trois le temps de réponse. S'il manque, PHP prévient et continue sans lui.
+    site: ['-d', 'zend_extension=opcache', '-d', 'opcache.enable_cli=1', '-S', `${ip ? '0.0.0.0' : 'localhost'}:${port}`, '-t', at('public'), at('vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php')],
     file: ['artisan', 'queue:work', '--sleep=1', '--tries=3', '--backoff=10', '--max-time=3600'],
     horloge: ['artisan', 'schedule:work'],
     direct: ['artisan', 'reverb:start', `--host=${host}`, `--port=${ws}`],

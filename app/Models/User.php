@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Role;
+use App\Services\DemoWorld;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -42,9 +43,20 @@ class User extends Authenticatable
         return $this->hasMany(Incident::class, 'assigned_to');
     }
 
-    public function isAgency(): bool
+    public function seesAllHospitals(): bool
     {
-        return $this->role === Role::Agency;
+        return $this->role->isNational();
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === Role::Admin;
+    }
+
+    /** Compte de test : il n'existe que pendant la démonstration. */
+    public function isDemo(): bool
+    {
+        return str_ends_with($this->email, DemoWorld::EMAIL_DOMAIN);
     }
 
     public function isManager(): bool
@@ -60,7 +72,7 @@ class User extends Authenticatable
     /** L'agence voit tout ; les autres, leur hôpital seulement. */
     public function canSeeHospital(?int $hospitalId): bool
     {
-        return $this->isAgency() || ($hospitalId !== null && $this->hospital_id === $hospitalId);
+        return $this->seesAllHospitals() || ($hospitalId !== null && $this->hospital_id === $hospitalId);
     }
 
     public function homePath(): string
@@ -69,6 +81,7 @@ class User extends Authenticatable
             Role::Technician => '/terrain',
             Role::Manager => '/hopital',
             Role::Agency => '/national',
+            Role::Admin => '/comptes',
         };
     }
 }

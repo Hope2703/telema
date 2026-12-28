@@ -7,12 +7,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
-/** Un compte désactivé perd l'accès tout de suite, même avec une session ou un jeton ouvert. */
+/** Un compte désactivé, ou un compte de test hors démonstration, perd l'accès tout de suite, même avec une session ou un jeton ouvert. */
 class EnsureActive
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->user() && ! $request->user()->is_active) {
+        if ($request->user() && (! $request->user()->is_active || ($request->user()->isDemo() && ! config('telema.demo_mode')))) {
             if ($request->hasSession()) {
                 Auth::guard('web')->logout();
                 $request->session()->invalidate();

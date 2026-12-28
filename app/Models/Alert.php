@@ -11,7 +11,7 @@ use Illuminate\Support\Carbon;
  * @property AlertType $type
  * @property array<string, mixed> $facts
  * @property Carbon $created_at
- * @property ?\Illuminate\Support\Carbon $resolved_at
+ * @property ?Carbon $resolved_at
  */
 class Alert extends Model
 {

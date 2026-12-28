@@ -16,7 +16,7 @@ export default function Incidents({ page, filters, types, statuses }: { page: Pa
                 <Select label="Type de machine" value={filters.type} onChange={(type) => set({ type })} options={[{ value: '', label: 'Tous les types' }, ...types]} />
             </div>
             <p className="mb-2 text-mute" role="status">{page.total} {page.total > 1 ? 'pannes' : 'panne'}</p>
-            <div className="panel overflow-hidden">{page.rows.length ? <IncidentList rows={page.rows} showHospital={auth?.role === 'agency'} /> : <Empty title="Aucune panne ici">Changez les filtres pour élargir la recherche.</Empty>}</div>
+            <div className="panel overflow-hidden">{page.rows.length ? <IncidentList rows={page.rows} showHospital={auth?.role !== 'manager'} /> : <Empty title="Aucune panne ici">Changez les filtres pour élargir la recherche.</Empty>}</div>
             <Pager page={page} />
         </Shell>
     );

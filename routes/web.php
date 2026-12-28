@@ -82,7 +82,7 @@ Route::middleware('auth')->group(function () {
     });
 
     // --- Hôpital et agence ---
-    Route::middleware('role:manager,agency')->group(function () {
+    Route::middleware('role:manager,agency,admin')->group(function () {
         Route::get('/pannes', [IncidentController::class, 'index']);
         Route::get('/pannes/{incident:ref}', [IncidentController::class, 'show']);
         Route::get('/machines', [MachineController::class, 'index']);
@@ -116,17 +116,21 @@ Route::middleware('auth')->group(function () {
         Route::get('/etiquettes/pdf', [LabelController::class, 'pdf'])->middleware('throttle:20,1');
     });
 
-    Route::middleware('role:agency')->group(function () {
+    Route::middleware('role:agency,admin')->group(function () {
         Route::get('/national', [NationalController::class, 'index']);
         Route::get('/national/donnees', [NationalController::class, 'data']);
-        Route::get('/hopitaux', [AdminController::class, 'hospitals']);
-        Route::post('/hopitaux', [AdminController::class, 'saveHospital']);
-        Route::put('/hopitaux/{hospital}', [AdminController::class, 'saveHospital']);
         Route::get('/hopitaux/{hospital}', [HospitalController::class, 'show']);
         Route::get('/comptes', [AdminController::class, 'users']);
         Route::post('/comptes', [AdminController::class, 'storeUser']);
         Route::put('/comptes/{user}', [AdminController::class, 'updateUser']);
         Route::post('/comptes/{user}/lien', [AdminController::class, 'inviteUser']);
+    });
+
+    // --- Configuration : administrateur seulement ---
+    Route::middleware('role:admin')->group(function () {
+        Route::get('/hopitaux', [AdminController::class, 'hospitals']);
+        Route::post('/hopitaux', [AdminController::class, 'saveHospital']);
+        Route::put('/hopitaux/{hospital}', [AdminController::class, 'saveHospital']);
         Route::get('/reglages', [AdminController::class, 'settings']);
         Route::post('/reglages', [AdminController::class, 'saveSettings']);
         Route::get('/api-jetons', [AdminController::class, 'tokens']);

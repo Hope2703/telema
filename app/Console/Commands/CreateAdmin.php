@@ -13,7 +13,7 @@ class CreateAdmin extends Command
 {
     protected $signature = 'telema:admin';
 
-    protected $description = 'Crée un compte « Agence nationale »';
+    protected $description = 'Crée un compte administrateur';
 
     public function handle(): int
     {
@@ -30,7 +30,7 @@ class CreateAdmin extends Command
 
             return self::FAILURE;
         }
-        User::query()->create([...$data, 'role' => Role::Agency]);
+        User::query()->create([...$data, 'role' => Role::Admin]);
         $this->info('Compte créé.');
 
         return self::SUCCESS;

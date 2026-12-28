@@ -1,7 +1,9 @@
 <?php
 
 use App\Models\User;
+use App\Services\DemoWorld;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 
 beforeEach(function () {
@@ -93,4 +95,11 @@ test('en-têtes de sécurité présents', function () {
     $r = $this->get('/connexion');
     expect($r->headers->get('Content-Security-Policy'))->toContain("frame-ancestors 'self'")->toContain("object-src 'none'")
         ->and($r->headers->get('X-Content-Type-Options'))->toBe('nosniff');
+});
+
+it('ouvre l\'espace du technicien par une navigation complète, car c\'est une autre application', function () {
+    DB::statement('truncate table hospitals cascade');
+    app(DemoWorld::class)->reset();
+    $id = User::query()->where('email', 'technicien1@demo.telema.test')->value('id');
+    $this->post('/connexion/demo', ['id' => $id], ['X-Inertia' => 'true'])->assertStatus(409)->assertHeader('X-Inertia-Location', url('/terrain'));
 });

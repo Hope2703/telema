@@ -11,7 +11,7 @@ export default function Alerts({ alerts, show, settings: s }: { alerts: AlertT[]
         <Shell title="Alertes">
             <nav aria-label="Alertes" className="mb-5 flex gap-6 border-b border-line">{tab('active', '/alertes', 'En cours')}{tab('past', '/alertes?voir=passees', 'Éteintes')}</nav>
             <div className="grid gap-10 lg:grid-cols-[1fr_20rem]">
-                <div className="space-y-3">{alerts.length ? alerts.map((a) => <AlertBox key={a.id} alert={a} showHospital={auth?.role === 'agency'} />) : <Empty title={show === 'active' ? 'Aucune alerte en cours' : 'Aucune alerte éteinte'} />}</div>
+                <div className="space-y-3">{alerts.length ? alerts.map((a) => <AlertBox key={a.id} alert={a} showHospital={auth?.role !== 'manager'} />) : <Empty title={show === 'active' ? 'Aucune alerte en cours' : 'Aucune alerte éteinte'} />}</div>
                 <aside><h2 className="mb-3 text-xl">Les règles</h2>
                     <dl className="space-y-3 text-[0.95rem]">
                         <div><dt className="font-bold">Dernière debout</dt><dd>Une panne met à zéro un type vital dans l'hôpital.</dd></div>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Machine;
 use App\Models\User;
+use App\Services\DemoWorld;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,6 +14,7 @@ use Illuminate\Validation\Rules\Password as PasswordRule;
 use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 class AuthController
 {
@@ -23,22 +25,24 @@ class AuthController
 
     public function show(): Response
     {
-        return Inertia::render('Login', ['accounts' => config('telema.demo_mode') ? $this->demoAccounts() : []]);
+        return Inertia::render('Login', ['accounts' => config('telema.demo_mode') ? $this->demoAccounts() : [], 'password' => config('telema.demo_mode') ? config('telema.demo_password') : null]);
     }
 
-    /** @return list<array{id: int, name: string, role: string, place: string}> */
+    /** @return list<array{id: int, email: string, name: string, role: string, place: string}> */
     private function demoAccounts(): array
     {
-        return User::query()->with('hospital')->whereIn('email', ['agence@demo.telema.test', 'responsable1@demo.telema.test', 'technicien1@demo.telema.test', 'responsable2@demo.telema.test'])
-            ->orderBy('id')->get()->map(fn (User $u) => [
-                'id' => $u->id, 'name' => $u->name, 'role' => $u->role->label(), 'roleKey' => $u->role->value, 'place' => $u->hospital->name ?? 'Tous les hôpitaux',
+        return User::query()->with('hospital')->where('email', 'like', '%'.DemoWorld::EMAIL_DOMAIN)->where('is_active', true)
+            ->orderByRaw("array_position(array['admin','agency','manager','technician'], role::text)")->orderBy('hospital_id')->orderBy('id')->get()->map(fn (User $u) => [
+                'id' => $u->id, 'email' => $u->email, 'name' => $u->name, 'role' => $u->role->label(), 'roleKey' => $u->role->value, 'place' => $u->hospital->name ?? 'Tous les hôpitaux',
             ])->all();
     }
 
-    public function login(Request $request): RedirectResponse
+    public function login(Request $request): HttpResponse
     {
         $data = $request->validate(['email' => ['required', 'email'], 'password' => ['required', 'string']]);
-        if (! Auth::attempt([...$data, 'is_active' => true], $request->boolean('remember'))) {
+        // Le mot de passe des comptes de test est public : hors démonstration, ils sont fermés.
+        $closed = ! config('telema.demo_mode') && str_ends_with(mb_strtolower($data['email']), DemoWorld::EMAIL_DOMAIN);
+        if ($closed || ! Auth::attempt([...$data, 'is_active' => true], $request->boolean('remember'))) {
             throw ValidationException::withMessages(['email' => 'E-mail ou mot de passe incorrect.']);
         }
 
@@ -46,21 +50,22 @@ class AuthController
     }
 
     /** Un clic, seulement si DEMO_MODE=true, et seulement pour les comptes fictifs. */
-    public function demoLogin(Request $request): RedirectResponse
+    public function demoLogin(Request $request): HttpResponse
     {
-        $user = User::query()->where('email', 'like', '%@demo.telema.test')->where('is_active', true)->findOrFail($request->integer('id'));
+        $user = User::query()->where('email', 'like', '%'.DemoWorld::EMAIL_DOMAIN)->where('is_active', true)->findOrFail($request->integer('id'));
         Auth::login($user);
 
         return $this->enter($request);
     }
 
-    private function enter(Request $request): RedirectResponse
+    private function enter(Request $request): HttpResponse
     {
         $request->session()->regenerate();
         /** @var User $user */
         $user = $request->user();
 
-        return redirect()->intended($user->homePath());
+        // Navigation complète : l'espace du technicien est une autre application que celle de la page de connexion.
+        return Inertia::location(redirect()->intended($user->homePath())->getTargetUrl());
     }
 
     public function logout(Request $request): RedirectResponse

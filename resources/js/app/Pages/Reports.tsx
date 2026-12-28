@@ -19,7 +19,7 @@ export default function Reports({ month, months, report: r }: { month: string; m
                 <section><h2 className="mb-3 flex text-xl">Par hôpital<Definition label="Disponibilité" text={r.definitions.availability ?? ''} /></h2>
                     <ul className="panel divide-y divide-line">{r.hospitals.map((h) => (
                         <li key={h.id} className="grid gap-x-4 gap-y-2 p-4 sm:grid-cols-[1.3fr_2fr]"><div className="leading-tight"><strong>{h.name}</strong><br /><span className="text-sm text-mute">{h.city}, {h.machines} machines</span></div>
-                            <dl className="grid grid-cols-3 gap-3 text-[0.95rem] leading-tight">{[['Pannes', `${h.incidents}${h.vital ? ` dont ${h.vital} vitales` : ''}`], ['Disponibilité', percent(h.availability)], ['Délai médian', hours(h.recovery)]].map(([k, v]) => <div key={k}><dt className="text-sm text-mute">{k}</dt><dd className="font-bold">{v}</dd></div>)}</dl></li>
+                            <dl className="grid grid-cols-3 gap-3 text-[0.95rem] leading-tight">{[['Pannes', `${h.incidents}${h.vital ? ` dont ${h.vital} ${h.vital > 1 ? 'vitales' : 'vitale'}` : ''}`], ['Disponibilité', percent(h.availability)], ['Délai médian', hours(h.recovery)]].map(([k, v]) => <div key={k}><dt className="text-sm text-mute">{k}</dt><dd className="font-bold">{v}</dd></div>)}</dl></li>
                     ))}</ul>
                 </section>
                 <section><h2 className="mb-3 text-xl">Pannes par type</h2>

@@ -60,7 +60,7 @@ class V1Controller
     {
         $user = $request->user();
         $availability = $statistics->availabilityByHospital(now()->subDays(30), now());
-        $hospitals = Hospital::query()->when(! $user->isAgency(), fn ($q) => $q->whereKey($user->hospital_id))->withCount([
+        $hospitals = Hospital::query()->when(! $user->seesAllHospitals(), fn ($q) => $q->whereKey($user->hospital_id))->withCount([
             'machines as standing' => fn ($q) => $q->whereIn('status', MachineStatus::STANDING), 'machines as down' => fn ($q) => $q->where('status', MachineStatus::Down),
         ])->orderBy('id')->get();
 

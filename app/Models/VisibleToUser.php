@@ -12,7 +12,7 @@ trait VisibleToUser
     #[Scope]
     protected function visibleTo(Builder $query, User $user): void
     {
-        if (! $user->isAgency()) {
+        if (! $user->seesAllHospitals()) {
             // -1 : un compte sans hôpital ne voit rien.
             $query->where($this->qualifyColumn('hospital_id'), $user->hospital_id ?? -1);
         }

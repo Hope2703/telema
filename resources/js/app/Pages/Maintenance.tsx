@@ -19,7 +19,7 @@ export default function Maintenance({ machines, canManage }: { machines: M[]; ca
                         <li key={m.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5">
                             <Machine type={m.type} status={m.status} size={48} ground />
                             <div className="min-w-0 flex-1 basis-40"><Link href={`/machines/${m.id}`} className="font-bold hover:underline">{m.name}</Link><p className="text-[0.95rem] text-mute">{!canManage && `${m.hospital}, `}{m.service}{m.every && ` · tous les ${m.every} jours`}</p></div>
-                            <p className="text-right"><strong>{date(m.next)}</strong><br /><span className={`text-sm ${m.days < 0 ? 'font-bold text-down' : 'text-mute'}`}>{m.days < 0 ? `${plural(-m.days, 'jour')} de retard` : m.days === 0 ? 'aujourd\'hui' : `dans ${plural(m.days, 'jour')}`}</span></p>
+                            <p className="max-sm:basis-full max-sm:pl-16 sm:text-right"><strong>{date(m.next)}</strong><br className="max-sm:hidden" /><span className={`text-sm max-sm:ml-2 ${m.days < 0 ? 'font-bold text-down' : 'text-mute'}`}>{m.days < 0 ? `${plural(-m.days, 'jour')} de retard` : m.days === 0 ? 'aujourd\'hui' : `dans ${plural(m.days, 'jour')}`}</span></p>
                             {canManage && <button className="btn btn-plain" onClick={() => setDone(m)} aria-label={`Marquer comme faite : ${m.name}`}>Faite</button>}
                         </li>
                     ))}</ul>

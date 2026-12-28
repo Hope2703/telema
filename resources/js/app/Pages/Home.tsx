@@ -40,7 +40,7 @@ export default function Home({ demoToken }: { demoToken: string | null }) {
         <div className="overflow-x-clip"><Head title="Quand une machine tombe, quelqu'un doit le savoir" />
             <header className="relative z-20 mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-4 sm:px-8">
                 <Logo />
-                <nav aria-label="Principal" className="flex items-center gap-1 sm:gap-3"><a href="/signaler" className="btn btn-quiet">Signaler une panne</a>{auth ? <a href={{ agency: '/national', manager: '/hopital', technician: '/terrain' }[auth.role]} className="btn btn-plain">Mon espace</a> : <Link href="/connexion" className="btn btn-plain">Se connecter</Link>}</nav>
+                <nav aria-label="Principal" className="flex items-center gap-1 sm:gap-3"><a href="/signaler" className="btn btn-quiet">Signaler une panne</a>{auth ? <a href={{ admin: '/comptes', agency: '/national', manager: '/hopital', technician: '/terrain' }[auth.role]} className="btn btn-plain">Mon espace</a> : <Link href="/connexion" className="btn btn-plain">Se connecter</Link>}</nav>
             </header>
             <main>
                 <section ref={scene} className="relative -mt-20">

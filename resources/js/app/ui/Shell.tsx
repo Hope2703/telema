@@ -6,7 +6,8 @@ import { usePageProps } from './kit';
 
 const MENU = {
     manager: [['/hopital', 'Accueil'], ['/pannes', 'Pannes'], ['/machines', 'Machines'], ['/maintenance', 'Maintenance'], ['/alertes', 'Alertes'], ['/etiquettes', 'Étiquettes'], ['/rapports', 'Rapports']],
-    agency: [['/national', 'Vue nationale'], ['/pannes', 'Pannes'], ['/machines', 'Machines'], ['/maintenance', 'Maintenance'], ['/alertes', 'Alertes'], ['/rapports', 'Rapports'], ['/hopitaux', 'Hôpitaux'], ['/comptes', 'Comptes'], ['/reglages', 'Réglages'], ['/api-jetons', 'API']],
+    agency: [['/national', 'Vue nationale'], ['/pannes', 'Pannes'], ['/machines', 'Machines'], ['/maintenance', 'Maintenance'], ['/alertes', 'Alertes'], ['/rapports', 'Rapports'], ['/comptes', 'Comptes']],
+    admin: [['/comptes', 'Comptes'], ['/hopitaux', 'Hôpitaux'], ['/reglages', 'Réglages'], ['/api-jetons', 'API'], ['/national', 'Vue nationale'], ['/pannes', 'Pannes'], ['/machines', 'Machines'], ['/maintenance', 'Maintenance'], ['/alertes', 'Alertes'], ['/rapports', 'Rapports']],
     technician: [['/terrain', 'Mes interventions'], ['/notifications', 'Notifications']],
 } as const;
 
@@ -24,14 +25,15 @@ export function Shell({ title, heading, actions, children, wide }: { title: stri
         // L'espace du technicien est une autre application : navigation complète.
         return <li key={href}>{href === '/terrain' ? <a href={href} {...props}>{label}</a> : <Link href={href} {...props}>{label}</Link>}</li>;
     });
+    const bell = (className: string) => <Link href="/notifications" className={`btn btn-plain relative px-3 ${className}`} aria-label={auth.unread ? `Notifications, ${auth.unread} non lues` : 'Notifications'}><Icon name="bell" size={22} />{auth.unread > 0 && <span className="absolute -top-1.5 -right-1.5 min-w-5 rounded-full bg-down px-1 text-xs leading-5 font-bold text-on">{auth.unread > 99 ? '99+' : auth.unread}</span>}</Link>;
     return (
         <div className="min-h-dvh lg:grid lg:grid-cols-[15.5rem_1fr]">
             <Head title={title} />
             <a href="#contenu" className="btn btn-main fixed top-2 left-2 z-50 -translate-y-20 focus:translate-y-0">Aller au contenu</a>
-            <aside className="border-line lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:border-r lg:p-4">
+            <aside className="border-line lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:p-4">
                 <div className="flex min-h-16 items-center justify-between border-b border-line px-4 lg:min-h-12 lg:border-0 lg:px-2">
                     <Link href={MENU[auth.role][0][0]} aria-label="Telema, accueil"><Logo /></Link>
-                    <button type="button" className="btn btn-plain px-3 lg:hidden" aria-expanded={menu} aria-controls="menu" onClick={() => setMenu(!menu)}>{menu ? 'Fermer' : 'Menu'}</button>
+                    <div className="flex items-center gap-3 lg:hidden">{bell('')}<button type="button" className="btn btn-plain px-3" aria-expanded={menu} aria-controls="menu" onClick={() => setMenu(!menu)}>{menu ? 'Fermer' : 'Menu'}</button></div>
                 </div>
                 <div id="menu" className={`${menu ? 'enter block' : 'hidden'} border-b border-line p-4 lg:flex lg:flex-1 lg:flex-col lg:overflow-y-auto lg:border-0 lg:p-0 lg:pt-5`}>
                     <nav aria-label="Principal"><ul className="space-y-0.5">{items}</ul></nav>
@@ -41,13 +43,13 @@ export function Shell({ title, heading, actions, children, wide }: { title: stri
                     </div>
                 </div>
             </aside>
-            <div className="flex min-w-0 flex-col">
+            <div className="flex min-w-0 flex-col border-line lg:border-l">
                 <main id="contenu" tabIndex={-1} className={`mx-auto w-full flex-1 px-4 py-5 outline-none sm:px-6 lg:py-8 ${wide ? 'max-w-[100rem]' : 'max-w-6xl'}`}>
                     <header className="mb-6 flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
                         <h1 className="text-[clamp(1.75rem,1.4rem+1.4vw,2.4rem)]">{heading ?? title}</h1>
                         <div className="flex flex-wrap items-center gap-2">
                             {actions}
-                            <Link href="/notifications" className="btn btn-plain relative px-3" aria-label={auth.unread ? `Notifications, ${auth.unread} non lues` : 'Notifications'}><Icon name="bell" size={22} />{auth.unread > 0 && <span className="absolute -top-1.5 -right-1.5 min-w-5 rounded-full bg-down px-1 text-xs leading-5 font-bold text-on">{auth.unread > 99 ? '99+' : auth.unread}</span>}</Link>
+                            {bell('max-lg:hidden')}
                         </div>
                     </header>
                     {flash.ok && flash.ok !== hidden && <p role="status" className="enter mb-5 flex items-center justify-between gap-3 rounded-xl bg-up-wash py-1 pl-4 font-bold text-up"><span className="py-2">{flash.ok}</span><button className="btn px-3" aria-label="Fermer ce message" onClick={() => setHidden(flash.ok)}><Icon name="close" size={18} /></button></p>}

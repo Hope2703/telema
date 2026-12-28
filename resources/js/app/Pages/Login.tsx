@@ -3,22 +3,27 @@ import { Link, router, useForm } from '@inertiajs/react';
 import { Check, Input } from '../ui/kit';
 import { Plain } from '../ui/Shell';
 
-const FIGURE: Record<string, MachineType> = { agency: 'monitor', manager: 'incubator', technician: 'generator' };
+type Account = { id: number; email: string; name: string; role: string; roleKey: string; place: string };
+const FIGURE: Record<string, MachineType> = { admin: 'autoclave', agency: 'monitor', manager: 'incubator', technician: 'generator' };
 
-export default function Login({ accounts }: { accounts: { id: number; name: string; role: string; roleKey: string; place: string }[] }) {
+export default function Login({ accounts, password }: { accounts: Account[]; password: string | null }) {
     const f = useForm({ email: '', password: '', remember: false });
+    // Un compte par rôle suffit pour découvrir ; les autres servent à vérifier le cloisonnement entre hôpitaux.
+    const first = accounts.filter((a, i) => accounts.findIndex((b) => b.roleKey === a.roleKey) === i);
+    const others = accounts.filter((a) => !first.includes(a));
+    const row = (a: Account, main: boolean) => (
+        <li key={a.id}><button type="button" onClick={() => router.post('/connexion/demo', { id: a.id })} className="flex min-h-14 w-full items-center gap-3 px-4 py-2 text-left transition-colors duration-150 hover:bg-up-wash">
+            {main && <Machine type={FIGURE[a.roleKey] ?? 'monitor'} status="in_service" size={40} />}<span className="min-w-0"><span className="block leading-tight font-bold">{main ? a.role : `${a.role}, ${a.place}`}</span><span className="block text-sm text-mute">{a.name}{main && `, ${a.place}`}</span><span className="block text-sm break-all text-mute">{a.email}</span></span>
+        </button></li>
+    );
     return (
         <Plain title="Se connecter">
             {accounts.length > 0 && (
                 <section className="mb-8">
                     <h2 className="text-lg">Comptes de démonstration</h2>
-                    <ul className="panel mt-2 divide-y divide-line overflow-hidden">
-                        {accounts.map((a) => (
-                            <li key={a.id}><button type="button" onClick={() => router.post('/connexion/demo', { id: a.id })} className="flex min-h-16 w-full items-center gap-3 px-4 py-2 text-left transition-colors duration-150 hover:bg-up-wash">
-                                <Machine type={FIGURE[a.roleKey] ?? 'monitor'} status="in_service" size={40} /><span><span className="block font-bold">{a.role}</span><span className="text-sm text-mute">{a.name}, {a.place}</span></span>
-                            </button></li>
-                        ))}
-                    </ul>
+                    <p className="text-mute">Un clic suffit. Mot de passe commun : <strong className="text-ink">{password}</strong></p>
+                    <ul className="panel mt-3 divide-y divide-line overflow-hidden">{first.map((a) => row(a, true))}</ul>
+                    {others.length > 0 && <details className="mt-2"><summary className="flex min-h-12 items-center font-bold underline decoration-edge underline-offset-4">Voir les {others.length} autres comptes</summary><ul className="panel divide-y divide-line overflow-hidden">{others.map((a) => row(a, false))}</ul></details>}
                 </section>
             )}
             <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); f.post('/connexion', { onFinish: () => f.reset('password') }); }}>
