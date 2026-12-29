@@ -54,7 +54,7 @@ test('technicien : un formulaire ouvert pendant un enregistrement lent ne se ref
     });
     await page.goto('/terrain');
     await page.getByRole('link', { name: /Échographe|Moniteur|Couveuse/ }).first().click();
-    const place = async () => (await page.getByRole('heading', { level: 1 }).boundingBox())!.y;
+    const place = () => page.getByRole('heading', { level: 1 }).evaluate((e) => Math.round(e.getBoundingClientRect().top + window.scrollY));
     const before = await place();
     await page.getByRole('button', { name: 'Note', exact: true }).click();
     await page.getByLabel('Note').fill('Fusible commandé');
