@@ -17,6 +17,8 @@ use Collator;
 /** Tout ce que montre le grand écran, en une seule lecture. */
 class NationalSnapshot
 {
+    public const KINSHASA = 'CD-KN';
+
     public function __construct(private readonly Statistics $statistics) {}
 
     /**
@@ -48,7 +50,7 @@ class NationalSnapshot
             })->first();
 
             return [
-                'id' => $h->id, 'name' => $h->name, 'city' => $h->city, 'province' => $h->province_code, 'lat' => $h->lat, 'lng' => $h->lng,
+                'id' => $h->id, 'name' => $h->name, 'city' => $h->city, 'commune' => $h->commune, 'province' => $h->province_code, 'lat' => $h->lat, 'lng' => $h->lng,
                 'standing' => $count(MachineStatus::InService) + $count(MachineStatus::Degraded),
                 'degraded' => $count(MachineStatus::Degraded),
                 'down' => $down,
@@ -96,8 +98,30 @@ class NationalSnapshot
                     'hospital' => $j->hospital->name, 'hospital_id' => $j->hospital_id,
                     'machine' => $j->machine?->name, 'at' => $j->happened_at->toIso8601String(),
                 ]),
+            // Regarder une ville ne doit jamais cacher une urgence ailleurs.
+            'elsewhere' => Alert::query()->whereNull('resolved_at')->where('type', AlertType::LastStanding)->whereNotIn('hospital_id', $ids)->count(),
+            'zones' => self::zones(),
             'at' => now()->toIso8601String(),
         ];
+    }
+
+    /** @return array{kinshasa: array{hospitals: int, down: int}, country: array{hospitals: int, down: int}} */
+    private static function zones(): array
+    {
+        $count = fn (bool $kin) => [
+            'hospitals' => Hospital::query()->when($kin, fn ($q) => $q->where('province_code', self::KINSHASA))->count(),
+            'down' => Machine::query()->where('status', MachineStatus::Down)->when($kin, fn ($q) => $q->whereHas('hospital', fn ($q) => $q->where('province_code', self::KINSHASA)))->count(),
+        ];
+
+        return ['kinshasa' => $count(true), 'country' => $count(false)];
+    }
+
+    /** @return list<string> les 24 communes de Kinshasa */
+    public static function communes(): array
+    {
+        $geo = json_decode((string) file_get_contents(resource_path('geo/communes.geojson')), true);
+
+        return array_map(fn (array $f) => $f['properties']['name'], $geo['features']);
     }
 
     /** @return array<string, mixed> */

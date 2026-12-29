@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Staff;
 
 use App\Enums\Role;
+use App\Models\AccountRequest;
 use App\Models\Hospital;
 use App\Models\User;
 use App\Services\NationalSnapshot;
@@ -31,6 +32,9 @@ class AdminController
                 'hospital_id' => $u->hospital_id, 'phone' => $u->phone, 'active' => $u->is_active, 'me' => $u->is($request->user()), 'locked' => $u->isAdmin() && ! $request->user()->isAdmin(),
             ]), 'current' => $page->currentPage(), 'last' => $page->lastPage(), 'total' => $page->total()],
             'q' => $q, 'hospitals' => Hospital::query()->orderBy('name')->get(['id', 'name']),
+            'requests' => AccountRequest::query()->with('hospital:id,name')->where('status', 'pending')->oldest()->get()->map(fn (AccountRequest $r) => [
+                ...$r->only('id', 'name', 'email', 'phone', 'hospital_id', 'message'), 'roleLabel' => $r->role->label(), 'hospital' => $r->hospital->name ?? $r->hospital_name, 'at' => $r->created_at?->toIso8601String(),
+            ]),
             'roles' => array_map(fn (Role $r) => ['value' => $r->value, 'label' => $r->label()], $this->assignable($request)),
         ]);
     }
@@ -39,7 +43,7 @@ class AdminController
     {
         $user = User::query()->create([...$this->userData($request), 'password' => Str::random(48), 'is_active' => true]);
 
-        return back()->with('ok', "Compte créé pour {$user->name}.")->with('secret', $this->invite($user));
+        return back()->with('ok', "Compte créé pour {$user->name}.")->with('secret', self::invite($user));
     }
 
     public function updateUser(Request $request, User $user): RedirectResponse
@@ -63,7 +67,7 @@ class AdminController
     {
         $this->protectAdmins($request, $user);
 
-        return back()->with('ok', "Nouveau lien pour {$user->name}.")->with('secret', $this->invite($user));
+        return back()->with('ok', "Nouveau lien pour {$user->name}.")->with('secret', self::invite($user));
     }
 
     /** Sans cette règle, l'agence pourrait se fabriquer un lien de mot de passe d'administrateur. */
@@ -79,7 +83,7 @@ class AdminController
     }
 
     /** Lien à usage unique pour choisir son mot de passe : envoyé par e-mail et montré une fois. */
-    private function invite(User $user): string
+    public static function invite(User $user): string
     {
         $token = Password::broker()->createToken($user);
         $user->sendPasswordResetNotification($token);
@@ -108,9 +112,9 @@ class AdminController
     {
         return Inertia::render('Hospitals', [
             'hospitals' => Hospital::query()->withCount('machines')->orderBy('name')->get()->map(fn (Hospital $h) => [
-                ...$h->only('id', 'name', 'province_code', 'city', 'lat', 'lng', 'phone'), 'machines' => $h->getAttribute('machines_count'),
+                ...$h->only('id', 'name', 'province_code', 'city', 'commune', 'lat', 'lng', 'phone'), 'machines' => $h->getAttribute('machines_count'),
             ]),
-            'provinces' => NationalSnapshot::provinces(),
+            'provinces' => NationalSnapshot::provinces(), 'communes' => NationalSnapshot::communes(),
         ]);
     }
 
@@ -120,11 +124,15 @@ class AdminController
             'name' => ['required', 'string', 'max:120', Rule::unique('hospitals')->ignore($hospital)],
             'province_code' => ['required', Rule::in(array_column(NationalSnapshot::provinces(), 'value'))],
             'city' => ['required', 'string', 'max:80'],
+            'commune' => ['nullable', 'required_if:province_code,'.NationalSnapshot::KINSHASA, Rule::in(NationalSnapshot::communes())],
             // Limites de la RDC : évite d'inverser latitude et longitude.
             'lat' => ['required', 'numeric', 'between:-13.6,5.5'],
             'lng' => ['required', 'numeric', 'between:12,31.4'],
             'phone' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9 ]{6,}$/'],
         ]);
+        if ($data['province_code'] !== NationalSnapshot::KINSHASA) {
+            $data['commune'] = null;
+        }
         $hospital ? $hospital->update($data) : Hospital::query()->create($data);
 
         return back()->with('ok', 'Hôpital enregistré.');

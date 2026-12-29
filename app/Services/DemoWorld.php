@@ -19,7 +19,7 @@ use Random\Randomizer;
 class DemoWorld
 {
     private const TABLES = [
-        'personal_access_tokens', 'notifications', 'settings', 'imports', 'maintenances', 'alerts', 'incident_parts', 'conflicts',
+        'account_requests', 'personal_access_tokens', 'notifications', 'settings', 'imports', 'maintenances', 'alerts', 'incident_parts', 'conflicts',
         'journal', 'reports', 'photos', 'incidents', 'machine_states', 'machines', 'users', 'hospitals', 'jobs', 'failed_jobs',
     ];
 
@@ -32,7 +32,14 @@ class DemoWorld
         ['Hôpital Démo Libota', 'CD-TO', 'Kisangani', 0.5200, 25.2000, ['incubator' => 1, 'oxygen_concentrator' => 1, 'monitor' => 1, 'autoclave' => 1, 'vaccine_fridge' => 1, 'generator' => 1]],
         ['Hôpital Démo Mwinda', 'CD-KE', 'Mbuji-Mayi', -6.1400, 23.6000, ['incubator' => 1, 'oxygen_concentrator' => 1, 'monitor' => 1, 'ultrasound' => 1, 'generator' => 1]],
         ['Hôpital Démo Bosembo', 'CD-SK', 'Bukavu', -2.5000, 28.8600, ['incubator' => 1, 'oxygen_concentrator' => 1, 'vaccine_fridge' => 1, 'generator' => 1]],
+        ['Hôpital Démo Boboto', 'CD-KN', 'Kinshasa', -4.3720, 15.2450, ['oxygen_concentrator' => 2, 'monitor' => 2, 'ultrasound' => 1, 'autoclave' => 1, 'vaccine_fridge' => 1, 'generator' => 1]],
+        ['Hôpital Démo Nzela', 'CD-KN', 'Kinshasa', -4.4450, 15.2750, ['oxygen_concentrator' => 1, 'monitor' => 1, 'vaccine_fridge' => 1, 'generator' => 1]],
+        ['Hôpital Démo Elonga', 'CD-KN', 'Kinshasa', -4.3520, 15.3450, ['oxygen_concentrator' => 1, 'monitor' => 2, 'autoclave' => 1, 'xray' => 1, 'generator' => 1]],
+        ['Hôpital Démo Ntongo', 'CD-KN', 'Kinshasa', -4.3850, 15.4800, ['incubator' => 1, 'oxygen_concentrator' => 1, 'monitor' => 1, 'vaccine_fridge' => 1, 'generator' => 1]],
     ];
+
+    // Commune réelle du point choisi ; l'hôpital, lui, est inventé.
+    private const COMMUNES = [0 => 'Kasa-Vubu', 1 => 'N\'djili', 8 => 'Ngaliema', 9 => 'Mont-Ngafula', 10 => 'Limete', 11 => 'Nsele'];
 
     public const EMAIL_DOMAIN = '@demo.telema.test';
 
@@ -48,10 +55,10 @@ class DemoWorld
         'generator' => ['Moto', ['GE-40', 'GE-60'], 'Énergie', 60],
     ];
 
-    private const MANAGERS = ['Grâce', 'Dieudonné', 'Chantal', 'Patrick', 'Esther', 'Serge', 'Nadine', 'Joël'];
+    private const MANAGERS = ['Grâce', 'Dieudonné', 'Chantal', 'Patrick', 'Esther', 'Serge', 'Nadine', 'Joël', 'Sarah', 'Fiston', 'Divine', 'Olivier'];
 
     // Nom, puis rang de l'hôpital.
-    private const TECHNICIANS = [['Béni', 0], ['Rachel', 0], ['Trésor', 1], ['Junior', 2], ['Merveille', 3], ['Héritier', 3], ['Plamedi', 4], ['Christian', 5], ['Ruth', 6], ['Aimé', 7]];
+    private const TECHNICIANS = [['Béni', 0], ['Rachel', 0], ['Trésor', 1], ['Junior', 2], ['Merveille', 3], ['Héritier', 3], ['Plamedi', 4], ['Christian', 5], ['Ruth', 6], ['Aimé', 7], ['Gloire', 8], ['Exaucé', 9], ['Naomie', 10], ['Cédric', 11]];
 
     private Randomizer $random;
 
@@ -95,7 +102,7 @@ class DemoWorld
 
         foreach (self::HOSPITALS as $i => [$name, $province, $city, $lat, $lng]) {
             $this->rows['hospitals'][] = [
-                'id' => $i + 1, 'name' => $name, 'province_code' => $province, 'city' => $city, 'lat' => $lat, 'lng' => $lng,
+                'id' => $i + 1, 'name' => $name, 'province_code' => $province, 'city' => $city, 'commune' => self::COMMUNES[$i] ?? null, 'lat' => $lat, 'lng' => $lng,
                 'phone' => sprintf('+243 000 000 %03d', 100 + $i),
                 // Le dernier hôpital se tait depuis 12 jours : la vue nationale doit le griser.
                 'last_update_at' => $i === 7 ? $this->now->copy()->subDays(12) : $this->now->copy()->subHours(2 + $i),
@@ -121,11 +128,15 @@ class DemoWorld
         foreach (['hospitals', 'users', 'machines', 'incidents'] as $table) {
             DB::statement("select setval(pg_get_serial_sequence('{$table}','id'), (select max(id) from {$table}))");
         }
+        DB::table('account_requests')->insert(array_map(fn (array $r) => [...$r, 'status' => 'pending', 'created_at' => $this->now, 'updated_at' => $this->now], [
+            ['name' => 'Miriam Démo', 'email' => 'miriam@exemple.test', 'phone' => '+243 000 000 201', 'role' => 'technician', 'hospital_id' => 11, 'hospital_name' => null, 'message' => 'Je remplace Naomie à partir de lundi.'],
+            ['name' => 'Jonathan Démo', 'email' => 'jonathan@exemple.test', 'phone' => null, 'role' => 'manager', 'hospital_id' => null, 'hospital_name' => 'Centre Démo Kitoko, Masina', 'message' => 'Nous voulons rejoindre la démonstration.'],
+        ]));
         DB::table('settings')->insert(['key' => 'demo_world', 'value' => 'true']);
         DB::table('settings')->insert(['key' => 'emergency_phone', 'value' => json_encode('+243 000 000 000')]);
     }
 
-    /** @return list<array<string, mixed>> les 20 comptes de test : un administrateur, l'agence, un responsable par hôpital, dix techniciens */
+    /** @return list<array<string, mixed>> les 28 comptes de test : un administrateur, l'agence, un responsable par hôpital, quatorze techniciens */
     private function accounts(Carbon $now): array
     {
         $password = Hash::make(config('telema.demo_password'));
@@ -215,6 +226,9 @@ class DemoWorld
             '4.xray.1' => [IncidentStatus::InProgress, 'down', Symptom::NoImage, 47],
             '5.generator.1' => [IncidentStatus::Confirmed, 'degraded', Symptom::Overheating, 6],
             '6.autoclave.1' => [IncidentStatus::Assigned, 'down', Symptom::NoPower, 30],
+            '9.ultrasound.1' => [IncidentStatus::InProgress, 'down', Symptom::NoImage, 20],
+            '11.monitor.2' => [IncidentStatus::Assigned, 'down', Symptom::NoPower, 5],
+            '12.vaccine_fridge.1' => [IncidentStatus::Confirmed, 'degraded', Symptom::Alarm, 8],
             '7.ultrasound.1' => [IncidentStatus::InProgress, 'down', Symptom::Broken, 74],
         ][$key] ?? null;
     }
@@ -329,7 +343,7 @@ class DemoWorld
     {
         $this->rows['journal'][] = [
             'hospital_id' => $hospital, 'machine_id' => $machine, 'incident_id' => $incident, 'user_id' => $user,
-            'actor' => $user === null ? 'Signaleur' : ($user < 10 ? self::MANAGERS[$user - 2].' Démo' : $this->technicianName($user)),
+            'actor' => $user === null ? 'Signaleur' : ($user < self::firstTechnician() ? self::MANAGERS[$user - 2].' Démo' : $this->technicianName($user)),
             'type' => $type, 'from_status' => $from?->value, 'to_status' => $to?->value, 'data' => $data ? json_encode($data) : null,
             'happened_at' => $at, 'recorded_at' => $at,
         ];
@@ -353,16 +367,22 @@ class DemoWorld
         ];
     }
 
+    /** Numéros des comptes : 1 l'agence, puis un responsable par hôpital, puis les techniciens, puis l'administrateur. */
+    private static function firstTechnician(): int
+    {
+        return 2 + count(self::MANAGERS);
+    }
+
     private function technician(int $hospital): int
     {
         $mine = array_keys(array_filter(self::TECHNICIANS, fn (array $t) => $t[1] === $hospital - 1));
 
-        return 10 + $mine[0];
+        return self::firstTechnician() + $mine[0];
     }
 
     private function technicianName(int $id): string
     {
-        return self::TECHNICIANS[$id - 10][0].' Démo';
+        return self::TECHNICIANS[$id - self::firstTechnician()][0].' Démo';
     }
 
     /** Stable après chaque remise à zéro (les étiquettes imprimées restent valables), mais impossible à deviner sans APP_KEY. */

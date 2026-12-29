@@ -24,14 +24,14 @@ test('l\'agence ne peut ni créer, ni modifier, ni récupérer un compte adminis
     $this->actingAs($admin)->post('/comptes', ['name' => 'Second', 'email' => 'second@exemple.test', 'role' => 'admin'])->assertSessionHasNoErrors();
 });
 
-test('les seeds créent les 20 comptes de test et ne détruisent rien', function () {
+test('les seeds créent les 28 comptes de test et ne détruisent rien', function () {
     $this->seed(DatabaseSeeder::class);
-    expect(User::query()->selectRaw('role, count(*) as n')->groupBy('role')->pluck('n', 'role')->all())->toEqualCanonicalizing(['admin' => 1, 'agency' => 1, 'manager' => 8, 'technician' => 10]);
+    expect(User::query()->selectRaw('role, count(*) as n')->groupBy('role')->pluck('n', 'role')->all())->toEqualCanonicalizing(['admin' => 1, 'agency' => 1, 'manager' => 12, 'technician' => 14]);
     $mine = user('admin');
     User::query()->where('email', 'admin'.DemoWorld::EMAIL_DOMAIN)->update(['is_active' => false, 'password' => 'autre']);
     $this->seed(DatabaseSeeder::class);
-    expect($mine->refresh()->exists)->toBeTrue()->and(User::query()->count())->toBe(21);
-    foreach (['admin' => '/comptes', 'agence' => '/national', 'responsable3' => '/hopital', 'technicien4' => '/terrain'] as $login => $home) {
+    expect($mine->refresh()->exists)->toBeTrue()->and(User::query()->count())->toBe(29);
+    foreach (['admin' => '/comptes', 'agence' => '/national', 'responsable3' => '/hopital', 'technicien4' => '/guide'] as $login => $home) {
         $this->post('/connexion', ['email' => $login.DemoWorld::EMAIL_DOMAIN, 'password' => config('telema.demo_password')])->assertRedirect($home);
         $this->post('/deconnexion');
     }

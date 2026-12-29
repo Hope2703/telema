@@ -48,7 +48,7 @@ export function Terrain() {
     const shown: LiveState = online ? state : 'offline';
 
     return (
-        <Frame state={shown} at={data.at} back={!!page} name={data.user.name}>
+        <Frame state={shown} at={data.at} back={!!page} name={data.user.name} place={data.user.hospital}>
             <Envois items={actions} />
             {page === 'panne' && !incident && <Empty title="Cette panne n'est plus dans votre liste">Elle est close, confiée à quelqu'un d'autre ou pas encore confirmée par le responsable.</Empty>}
             {incident && machine && <InterventionView key={incident.ref} i={incident} m={machine} pending={actions.filter((a) => a.fields.ref === incident.ref)} />}
@@ -59,7 +59,7 @@ export function Terrain() {
     );
 }
 
-function Frame({ children, state, at, back, name }: { children: ReactNode; state: LiveState; at?: string; back?: boolean; name?: string }) {
+function Frame({ children, state, at, back, name, place }: { children: ReactNode; state: LiveState; at?: string; back?: boolean; name?: string; place?: string }) {
     const [menu, setMenu] = useState(false);
     const logout = async () => {
         // Rien du compte ne reste lisible sur un téléphone partagé.
@@ -72,17 +72,15 @@ function Frame({ children, state, at, back, name }: { children: ReactNode; state
             <header className="flex min-h-16 items-center justify-between gap-2 border-b border-line">
                 {back ? <Link to="/terrain" className="btn btn-quiet -ml-2"><Icon name="back" size={20} />Mes interventions</Link> : <Logo />}
                 <div className="flex items-center">
+                    <button type="button" className="btn px-2" aria-expanded={menu} aria-controls="compte" aria-label="Mon compte" onClick={() => setMenu(!menu)}><span className="grid h-9 w-9 place-items-center rounded-full bg-up text-on"><Icon name="user" size={22} /></span></button>
                     <a href="/notifications" className="btn px-3" aria-label="Notifications"><Icon name="bell" /></a>
-                    <Link to="/terrain/scanner" className="btn btn-plain px-3"><Icon name="scan" size={22} />Scanner</Link>
+                    <Link to="/terrain/scanner" className="btn btn-plain px-3"><Icon name="scan" size={22} /><span className="max-[25rem]:sr-only">Scanner</span></Link>
                 </div>
             </header>
+            {menu && <div id="compte" className="enter panel mt-2 p-2">{name && <p className="border-b border-line px-3 pt-1 pb-2"><strong>{name}</strong><span className="block text-sm text-mute">Technicien{place && `, ${place}`}</span></p>}<ul>{[['/profil', 'Mon profil'], ['/guide', 'Qui fait quoi : le guide'], ['/', 'Retour au site']].map(([href, label]) => <li key={href}><a href={href} className="flex min-h-12 items-center rounded-lg px-3 hover:bg-ground">{label}</a></li>)}<li className="border-t border-line"><button type="button" className="flex min-h-12 w-full items-center px-3" onClick={() => void logout()}>Se déconnecter</button></li></ul></div>}
             <p className={`mt-2 flex items-center gap-1.5 text-sm ${state === 'offline' ? 'font-bold text-wait' : 'text-mute'}`} role="status">{state === 'offline' && <Icon name="off" size={18} />}{LIVE_LABEL[state]}{at && state !== 'live' && ` · lu ${ago(at)}`}</p>
             <main className="flex-1">{children}</main>
-            {name && <footer className="mt-10 border-t border-line pt-3 text-sm text-mute">
-                <button className="link min-h-11" onClick={() => setMenu(!menu)} aria-expanded={menu}>{name}</button>
-                {menu && <button className="btn btn-plain ml-3" onClick={() => void logout()}>Se déconnecter</button>}
-                <p>Démonstration non officielle, données fictives</p>
-            </footer>}
+            <footer className="mt-10 border-t border-line pt-3 text-center text-sm text-mute">Démonstration non officielle, données fictives</footer>
         </div>
     );
 }

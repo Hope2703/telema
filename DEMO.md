@@ -32,6 +32,9 @@ le vrai serveur. »
 - **Les droits** : connectez-vous avec `responsable2`. L'hôpital de `responsable1` n'existe pas pour lui.
 - **Les e-mails** : <http://localhost:8025>.
 
+- **Kinshasa, puis le pays** : entrez comme agence. La carte s'ouvre sur les communes ; « Tout le pays » montre l'extension.
+- **Ouvrir un compte** : « Demander un compte » sur le site, puis « Accepter » dans « Comptes ». L'e-mail arrive dans MailHog.
+
 ## Plan B, sans Internet
 
 Rien ne vient d'Internet : ni la carte, ni les polices, ni les images. Coupez le Wi-Fi, la démonstration marche pareil sur

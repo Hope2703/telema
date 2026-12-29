@@ -4,13 +4,14 @@ import { login, reset, type Who } from './help';
 
 /** Chaque page : aucune faute axe (WCAG 2.2 A et AA), aucun débordement, aucune erreur dans la console. Capture gardée pour relecture. */
 const PAGES: [Who | null, string[]][] = [
-    [null, ['/', '/connexion', '/mot-de-passe-oublie', '/signaler', '/demo', '/m', '/page-inconnue']],
-    ['admin', ['/comptes', '/hopitaux', '/reglages', '/api-jetons', '/api-documentation']],
-    ['agence', ['/national', '/pannes', '/machines', '/machines/1', '/hopitaux/1', '/maintenance', '/alertes', '/rapports', '/notifications']],
-    ['responsable', ['/hopital', '/pannes/1', '/machines/ajouter', '/machines/1', '/importer', '/etiquettes']],
-    ['technicien', ['/terrain', '/terrain/panne', '/terrain/machine/1']],
+    [null, ['/', '/connexion', '/demander-un-compte', '/mot-de-passe-oublie', '/signaler', '/demo', '/m', '/page-inconnue']],
+    ['admin', ['/comptes', '/hopitaux', '/hopitaux/1', '/profil', '/reglages', '/api-jetons', '/api-documentation']],
+    ['agence', ['/national', '/national?province=tout', '/guide', '/pannes', '/machines', '/machines/1', '/hopitaux/1', '/maintenance', '/alertes', '/rapports', '/notifications']],
+    ['responsable', ['/hopital', '/profil', '/pannes/1', '/machines/ajouter', '/machines/1', '/importer', '/etiquettes']],
+    ['technicien', ['/guide', '/terrain', '/terrain/panne', '/terrain/machine/1']],
 ];
-const SIZES = { 360: 740, 768: 1024, 1440: 900 } as const;
+// 1366 × 635 : un portable courant, barres du navigateur déduites. C'est là que l'ancien accueil se cassait.
+const SIZES = { 360: 740, 768: 1024, 1366: 635, 1440: 900 } as const;
 
 async function resolve(page: Page, path: string): Promise<string> {
     if (path === '/m') { await page.goto('/'); return (await page.locator('a[href^="/m/"]').getAttribute('href'))!; }
@@ -31,8 +32,8 @@ for (const [who, paths] of PAGES) for (const [width, height] of Object.entries(S
         for (const path of paths) {
             await page.goto(await resolve(page, path));
             await expect(page.locator('h1').first()).toBeVisible();
-            if (['/national', '/demo'].includes(path)) await expect(page.locator('.maplibregl-marker').first()).toBeVisible({ timeout: 15_000 });
-            await page.screenshot({ path: `test-results/vues/${who ?? 'public'}${path.replaceAll('/', '_')}-${width}.png`, fullPage: path !== '/' });
+            if (/national|demo/.test(path)) await expect(page.locator('.maplibregl-marker button').first()).toBeVisible({ timeout: 15_000 });
+            await page.screenshot({ path: `test-results/vues/${who ?? 'public'}${path.replaceAll(/[/?=]/g, '_')}-${width}.png`, fullPage: path !== '/' });
             const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
             if (over > 0) faults.push(`${path} déborde de ${over} px`);
             const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();

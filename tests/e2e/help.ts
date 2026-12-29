@@ -7,7 +7,12 @@ export const HOME = { admin: '/comptes', agence: '/national', responsable: '/hop
 export async function login(page: Page, who: Who) {
     await page.goto('/connexion');
     await page.getByRole('button', { name: BUTTON[who] }).first().click();
+    // Première connexion : le guide se présente, puis laisse la place.
+    await page.waitForURL(who === 'technicien' ? '**/guide' : `**${HOME[who]}`);
+    if (who === 'technicien') await page.getByRole('button', { name: 'Aller à mes interventions' }).click();
+    else await page.getByRole('button', { name: 'Passer le guide' }).click();
     await page.waitForURL(`**${HOME[who]}`);
+    await expect(page.getByRole('dialog')).toHaveCount(0);
 }
 export async function as(browser: Browser, who: Who, options = {}): Promise<{ page: Page; context: BrowserContext }> {
     const context = await browser.newContext(options);
@@ -18,7 +23,7 @@ export async function as(browser: Browser, who: Who, options = {}): Promise<{ pa
 export async function reset(page: Page) {
     await page.goto('/demo');
     await page.getByRole('button', { name: 'Réinitialiser' }).click();
-    await expect(page.getByRole('button', { name: 'Réinitialiser' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Réinitialiser' })).toBeEnabled({ timeout: 20_000 });
 }
 /** Adresse de signalement d'une machine, comme si on scannait son étiquette. */
 export async function scan(page: Page, name: string): Promise<string> {

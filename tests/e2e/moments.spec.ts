@@ -21,6 +21,7 @@ test('moments 1 et 3 : le signalement fait réagir la carte aussitôt et désign
     await expect(alert).toContainText('Hôpital Démo Lisanga');
     await expect(alert).toContainText('À confirmer par téléphone avant tout déplacement');
     await expect(agency.getByRole('button', { name: /Mosala ?, Kinshasa : +2 en panne/ })).toBeVisible();
+    await expect(agency.getByRole('link', { name: /^Alertes ?1/ })).toBeVisible();
     await alert.getByText('Pourquoi cette alerte ?').click();
     await expect(alert).toContainText('0 debout sur 2');
     await context.close();

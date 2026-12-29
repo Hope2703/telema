@@ -51,7 +51,7 @@ export function HospitalList({ hospitals, selected, onSelect }: { hospitals: Hos
                 return (
                     <li key={h.id}>
                         <button type="button" aria-expanded={on} onClick={() => onSelect(on ? null : h.id)} className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors duration-150 hover:bg-ground">
-                            <span className="min-w-0 flex-1"><span className="block leading-tight font-bold">{h.name}</span><span className="text-sm text-mute">{h.city} · {h.stale ? <strong>donnée ancienne, {ago(h.updated_at)}</strong> : `mis à jour ${ago(h.updated_at)}`}</span></span>
+                            <span className="min-w-0 flex-1"><span className="block leading-tight font-bold">{h.name}</span><span className="text-sm text-mute">{h.commune ? `${h.commune}, ${h.city}` : h.city} · {h.stale ? <strong>donnée ancienne, {ago(h.updated_at)}</strong> : `mis à jour ${ago(h.updated_at)}`}</span></span>
                             <span className={`text-right text-sm font-bold ${h.stale ? 'text-mute' : h.down ? 'text-down' : 'text-up'}`}>{h.down ? `${h.down} en panne` : `${h.standing} debout`}</span>
                         </button>
                         {on && <HospitalDetail h={h} />}

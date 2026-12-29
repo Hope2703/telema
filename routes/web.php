@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountRequestController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DemoController;
 use App\Http\Controllers\Field\PublicController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\Staff\LabelController;
 use App\Http\Controllers\Staff\MachineController;
 use App\Http\Controllers\Staff\MaintenanceController;
 use App\Http\Controllers\Staff\NationalController;
+use App\Http\Controllers\Staff\ProfileController;
 use App\Http\Controllers\Staff\ReportController;
 use App\Services\FhirDevice;
 use Illuminate\Support\Facades\Route;
@@ -32,6 +34,9 @@ Route::withoutMiddleware('web')->group(function () {
     Route::get('/c/{code}', [PublicController::class, 'code'])->middleware('throttle:code');
     Route::get('/suivi/{ref}', [PublicController::class, 'tracking'])->middleware('throttle:lookup');
     Route::get('/provinces.geojson', [NationalController::class, 'provinces']);
+    Route::get('/communes.geojson', [NationalController::class, 'communes']);
+    // Une machine fictive à essayer, pour qui n'a pas d'étiquette sous la main.
+    Route::get('/public/exemple', [PublicController::class, 'sample'])->middleware(['demo', 'throttle:lookup']);
 
     Route::prefix('public')->group(function () {
         Route::get('/machines/{token}', [PublicController::class, 'machineJson'])->middleware('throttle:lookup');
@@ -52,6 +57,8 @@ Route::middleware('guest')->group(function () {
     Route::get('/connexion', [AuthController::class, 'show'])->name('login');
     Route::post('/connexion', [AuthController::class, 'login'])->middleware('throttle:login');
     Route::post('/connexion/demo', [AuthController::class, 'demoLogin'])->middleware(['demo', 'throttle:demo']);
+    Route::get('/demander-un-compte', [AccountRequestController::class, 'create']);
+    Route::post('/demander-un-compte', [AccountRequestController::class, 'store'])->middleware('throttle:login');
     Route::get('/mot-de-passe-oublie', [AuthController::class, 'forgot']);
     Route::post('/mot-de-passe-oublie', [AuthController::class, 'sendLink'])->middleware('throttle:login');
     Route::get('/mot-de-passe/{token}', [AuthController::class, 'reset'])->name('password.reset');
@@ -73,6 +80,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/notifications/lues', [AccountController::class, 'readAll']);
     Route::post('/notifications/preferences', [AccountController::class, 'preferences']);
     Route::get('/notifications/{id}', [AccountController::class, 'open'])->whereUuid('id');
+
+    Route::get('/profil', [ProfileController::class, 'show']);
+    Route::put('/profil', [ProfileController::class, 'update']);
+    Route::put('/profil/mot-de-passe', [ProfileController::class, 'password'])->middleware('throttle:login');
+    Route::get('/guide', [ProfileController::class, 'guide']);
+    Route::post('/guide/vu', [ProfileController::class, 'guideSeen']);
 
     // --- Technicien ---
     Route::middleware('role:technician')->prefix('terrain')->group(function () {
@@ -123,6 +136,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/comptes', [AdminController::class, 'users']);
         Route::post('/comptes', [AdminController::class, 'storeUser']);
         Route::put('/comptes/{user}', [AdminController::class, 'updateUser']);
+        Route::post('/demandes/{accountRequest}/accepter', [AccountRequestController::class, 'accept']);
+        Route::post('/demandes/{accountRequest}/refuser', [AccountRequestController::class, 'refuse']);
         Route::post('/comptes/{user}/lien', [AdminController::class, 'inviteUser']);
     });
 

@@ -14,7 +14,7 @@ use Illuminate\Support\Carbon;
  */
 class Hospital extends Model
 {
-    protected $fillable = ['name', 'province_code', 'city', 'lat', 'lng', 'phone', 'last_update_at'];
+    protected $fillable = ['name', 'province_code', 'city', 'commune', 'lat', 'lng', 'phone', 'last_update_at'];
 
     protected function casts(): array
     {

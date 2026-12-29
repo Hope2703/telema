@@ -101,5 +101,7 @@ it('ouvre l\'espace du technicien par une navigation complète, car c\'est une a
     DB::statement('truncate table hospitals cascade');
     app(DemoWorld::class)->reset();
     $id = User::query()->where('email', 'technicien1@demo.telema.test')->value('id');
-    $this->post('/connexion/demo', ['id' => $id], ['X-Inertia' => 'true'])->assertStatus(409)->assertHeader('X-Inertia-Location', url('/terrain'));
+    $this->post('/connexion/demo', ['id' => $id], ['X-Inertia' => 'true'])->assertStatus(409)->assertHeader('X-Inertia-Location', url('/guide'));
+    // Le guide vu, il arrive droit dans ses interventions.
+    $this->post('/guide/vu', [], ['X-Inertia' => 'true'])->assertStatus(409)->assertHeader('X-Inertia-Location', url('/terrain'));
 });

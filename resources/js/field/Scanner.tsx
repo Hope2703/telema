@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { Icon } from './icons';
+import { useText } from './lib';
 
 type Detector = { detect: (source: CanvasImageSource) => Promise<{ rawValue: string }[]> };
 declare global { interface Window { BarcodeDetector?: { new (o: { formats: string[] }): Detector; getSupportedFormats(): Promise<string[]> } } }
@@ -22,9 +24,11 @@ async function reader(): Promise<(video: HTMLVideoElement) => Promise<string | n
     };
 }
 
-export default function Scanner({ onRead, onClose }: { onRead: (text: string) => void; onClose: () => void }) {
+export default function Scanner({ onRead, onClose, onType }: { onRead: (text: string) => void; onClose: () => void; onType?: () => void }) {
     const video = useRef<HTMLVideoElement>(null);
-    const [error, setError] = useState('');
+    const { t } = useText();
+    const [error, setError] = useState<'' | 'refused' | 'https'>('');
+    const [round, setRound] = useState(0);
     const done = useRef(onRead);
     done.current = onRead;
 
@@ -32,10 +36,10 @@ export default function Scanner({ onRead, onClose }: { onRead: (text: string) =>
         let stream: MediaStream | null = null;
         let stop = false;
         void (async () => {
-            if (!navigator.mediaDevices?.getUserMedia) { setError('La caméra demande une adresse https. Tapez le code court.'); return; }
+            if (!navigator.mediaDevices?.getUserMedia) { setError('https'); return; }
             try {
                 stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
-            } catch { setError('La caméra n\'est pas disponible ou a été refusée. Tapez le code court.'); return; }
+            } catch { setError('refused'); return; }
             if (stop) { stream.getTracks().forEach((x) => x.stop()); return; }
             video.current!.srcObject = stream;
             await video.current!.play().catch(() => {});
@@ -47,17 +51,25 @@ export default function Scanner({ onRead, onClose }: { onRead: (text: string) =>
             }
         })();
         return () => { stop = true; stream?.getTracks().forEach((x) => x.stop()); };
-    }, []);
+    }, [round]);
+
+    if (error) return (
+        <div className="enter panel mt-5 p-4">
+            <div role="alert"><p className="flex items-center gap-2 font-title text-xl font-bold"><Icon name="camera" className="text-wait" />{t.noCamera}</p><p className="mt-2">{error === 'https' ? t.noCameraHttps : t.noCameraHelp}</p></div>
+            <div className="mt-4 flex flex-wrap gap-2">
+                {error === 'refused' && <button type="button" className="btn btn-main" onClick={() => { setError(''); setRound((n) => n + 1); }}>{t.retry}</button>}
+                <button type="button" className="btn btn-plain" onClick={onType ?? onClose}>{t.typeCode}</button>
+            </div>
+        </div>
+    );
 
     return (
         <div className="enter mt-5">
-            {error ? <p role="alert" className="rounded-xl bg-wait-wash p-4 font-bold">{error}</p> : (
-                <div className="relative overflow-hidden rounded-2xl bg-ink">
-                    <video ref={video} muted playsInline className="aspect-square w-full object-cover" aria-label="Image de la caméra" />
-                    <div className="pointer-events-none absolute inset-[16%] rounded-2xl border-4 border-white" />
-                </div>
-            )}
-            <button type="button" className="btn btn-quiet mt-2 w-full" onClick={onClose}>Fermer la caméra</button>
+            <div className="relative overflow-hidden rounded-2xl bg-ink">
+                <video ref={video} muted playsInline className="aspect-square w-full object-cover" aria-label="Image de la caméra" />
+                <div className="pointer-events-none absolute inset-[16%] rounded-2xl border-4 border-white" />
+            </div>
+            <button type="button" className="btn btn-quiet mt-2 w-full" onClick={onClose}>{t.closeCamera}</button>
         </div>
     );
 }

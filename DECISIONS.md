@@ -19,3 +19,8 @@
 | 15 | Comptes de test avec un mot de passe public, écrit dans le README | Pratique pour essayer. Ces comptes sont refusés, même avec une session ouverte, dès que `DEMO_MODE=false`. |
 | 16 | `db:seed` complète sans rien effacer ; `telema:demo-reset` repart de zéro | Relancer l'installation ne doit pas détruire un travail en cours. |
 | 17 | Export FHIR : `Device.status` reste `active` pendant une panne | En FHIR R4, ce champ dit si l'appareil existe encore, pas s'il marche. L'état passe par une extension documentée. |
+| 18 | On demande un compte, on ne s'inscrit pas | Un compte ouvre les données d'un hôpital. L'agence vérifie la personne. Les rôles nationaux ne se demandent pas. |
+| 19 | La vue nationale commence par Kinshasa, avec « Tout le pays » à côté | Le projet démarre dans une ville avant de s'étendre. Une alerte vitale hors de la vue reste annoncée en haut de page. |
+| 20 | Contours des 24 communes : OpenStreetMap, licence ODbL, simplifiés à environ 25 m | geoBoundaries ne descend pas aux communes de Kinshasa. |
+| 21 | Site, connexion et application refaits en structure classique : barre de navigation, deux colonnes, menu latéral, fil d'Ariane | Retour du porteur du projet : on ne savait ni où l'on était, ni comment revenir, ni qui fait quoi. |
+| 22 | Un guide par rôle s'ouvre à la première connexion et reste accessible en haut de page | Chacun doit savoir quel est son geste. Sur un compte de test, il revient à chaque connexion : plusieurs visiteurs le partagent. |

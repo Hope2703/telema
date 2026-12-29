@@ -14,12 +14,15 @@
   réouverture. Un téléphone qui efface les données du navigateur efface aussi ce qui n'est pas parti.
 - **SMS.** Rien n'est envoyé : les textes vont dans le journal. Le pilote HTTP est testé avec un faux serveur, jamais avec un vrai opérateur.
 - **WhatsApp.** Le bouton ouvre WhatsApp avec un message prêt ; il n'envoie rien tout seul.
+- **Demandes de compte.** L'agence voit un compteur dans son menu, mais ne reçoit pas d'e-mail à chaque demande. La personne
+  refusée n'est pas prévenue par Telema.
+- **Communes.** Elles existent pour Kinshasa seulement. Ailleurs, un hôpital a une ville et une province.
 - **Distances.** Elles sont à vol d'oiseau, pas par la route.
 - **« Une machine debout ailleurs »** veut dire « déclarée debout ». Telema ne sait pas si elle est libre. L'écran demande de téléphoner.
 
 ## Pas vérifié
 
-- **Vrais téléphones.** Tests faits dans Chromium aux tailles 360, 768 et 1440 px. Ni Safari (iPhone), ni Firefox, ni un
+- **Vrais téléphones.** Tests faits dans Chromium aux tailles 360, 768, 1366 et 1440 px. Ni Safari (iPhone), ni Firefox, ni un
   appareil physique n'ont été essayés.
 - **Lecteurs d'écran.** Les contrôles automatiques axe passent et le clavier est testé. NVDA et TalkBack n'ont pas été essayés.
 - **Lingala.** Les textes doivent être relus par une personne dont c'est la langue avant tout usage.

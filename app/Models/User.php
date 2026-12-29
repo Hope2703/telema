@@ -28,6 +28,7 @@ class User extends Authenticatable
             'is_active' => 'boolean',
             'notify_email' => 'boolean',
             'notify_sms' => 'boolean',
+            'guide_seen_at' => 'datetime',
         ];
     }
 
@@ -57,6 +58,11 @@ class User extends Authenticatable
     public function isDemo(): bool
     {
         return str_ends_with($this->email, DemoWorld::EMAIL_DOMAIN);
+    }
+
+    public function needsGuide(): bool
+    {
+        return $this->isDemo() ? ! session('guide_seen') : $this->getAttribute('guide_seen_at') === null;
     }
 
     public function isManager(): bool

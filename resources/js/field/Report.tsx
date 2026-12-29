@@ -99,7 +99,7 @@ export function Report({ token, code }: { token?: string; code?: string }) {
     };
 
     return (
-        <PublicFrame emergency={card?.emergency}>
+        <PublicFrame emergency={card?.emergency} back={['/signaler', t.another]}>
             <section className="flex items-center gap-4 pt-3" aria-label={card?.name}>
                 <Machine type={type} status={posture} size="clamp(104px, 32vw, 148px)" ground title={`${card?.typeLabel ?? ''} : ${t[`status_${posture}`]}`} />
                 <div className="min-w-0">

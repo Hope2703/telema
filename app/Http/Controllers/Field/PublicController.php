@@ -38,6 +38,14 @@ class PublicController
         return response()->json($this->card(Machine::query()->where('token', $token)->firstOrFail()));
     }
 
+    /** Démonstration : une couveuse à essayer, sans étiquette imprimée. */
+    public function sample(): JsonResponse
+    {
+        $m = Machine::query()->where('type', 'incubator')->where('status', 'in_service')->orderBy('id')->firstOrFail();
+
+        return response()->json(['token' => $m->token, 'code' => $m->short_code, 'name' => $m->name]);
+    }
+
     public function code(string $code): RedirectResponse
     {
         return redirect('/m/'.$this->byCode($code)->token);

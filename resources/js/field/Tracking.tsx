@@ -20,13 +20,13 @@ export function Tracking({ code }: { code: string }) {
     useNow();
 
     if (!data) return (
-        <PublicFrame><h1 className="mt-8 text-2xl">Suivi {code}</h1>
+        <PublicFrame back={['/signaler', 'Signaler une autre machine']}><h1 className="mt-8 text-2xl">Suivi {code}</h1>
             {state === 'offline' ? <><p className="mt-2 text-mute">Impossible de lire ce suivi pour l'instant. Vérifiez le numéro ou le réseau.</p><button className="btn btn-main mt-5" onClick={() => void refresh()}>{t.retry}</button></> : <div className="skeleton mt-5 h-40" />}
         </PublicFrame>
     );
     const closed = data.status === 'verified' || data.status === 'rejected';
     return (
-        <PublicFrame>
+        <PublicFrame back={['/signaler', 'Signaler une autre machine']}>
             <div className="flex items-end gap-4 pt-5">
                 <Machine type={data.machine.type} status={data.machine.status} size={132} ground title={data.machine.name} />
                 <div className="pb-2"><p className="text-sm text-mute">{t.number}</p><p className="font-title text-2xl font-extrabold tracking-wide">{data.ref}</p></div>

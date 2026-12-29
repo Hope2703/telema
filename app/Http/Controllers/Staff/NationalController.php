@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Staff;
 
+use App\Models\Hospital;
 use App\Services\NationalSnapshot;
 use App\Services\Statistics;
 use Illuminate\Http\JsonResponse;
@@ -17,6 +18,10 @@ class NationalController
     public function index(Request $request): Response
     {
         $filters = $this->filters($request);
+        // On commence par Kinshasa. « Tout le pays » est à un appui, et reste le choix si Kinshasa est vide.
+        if (! $request->has('province') && Hospital::query()->where('province_code', NationalSnapshot::KINSHASA)->exists()) {
+            $filters['province'] = NationalSnapshot::KINSHASA;
+        }
 
         return Inertia::render('National', [
             'initial' => $this->snapshot->build($filters), 'filters' => $filters, 'definitions' => Statistics::DEFINITIONS,
@@ -34,7 +39,14 @@ class NationalController
     {
         $f = $request->validate(['province' => ['nullable', 'string', 'max:5'], 'type' => ['nullable', 'string', 'max:30'], 'state' => ['nullable', 'in:ok,down,vital,stale']]);
 
-        return ['province' => $f['province'] ?? null, 'type' => $f['type'] ?? null, 'state' => $f['state'] ?? null];
+        $province = $f['province'] ?? null;
+
+        return ['province' => $province === 'tout' ? null : $province, 'type' => $f['type'] ?? null, 'state' => $f['state'] ?? null];
+    }
+
+    public function communes(): BinaryFileResponse
+    {
+        return response()->file(resource_path('geo/communes.geojson'), ['Content-Type' => 'application/geo+json', 'Cache-Control' => 'public, max-age=604800']);
     }
 
     public function provinces(): BinaryFileResponse

@@ -7,7 +7,7 @@ mkdirSync(dir, { recursive: true });
 const browser = await chromium.launch();
 const shot = (page, name) => page.screenshot({ path: `${dir}/${name}.png` });
 const open = async (width, height, scale = 1.5) => (await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, locale: 'fr-FR', timezoneId: 'Africa/Kinshasa' })).newPage();
-const login = async (page, role, home) => { await page.goto(`${site}/connexion`); await page.getByRole('button', { name: new RegExp(`^${role}`) }).first().click(); await page.waitForURL(`**${home}`); };
+const login = async (page, role, home) => { await page.goto(`${site}/connexion`); await page.getByRole('button', { name: new RegExp(`^${role}`) }).first().click(); if (role === 'Technicien') { await page.waitForURL('**/guide'); await page.getByRole('button', { name: 'Aller à mes interventions' }).click(); } else { await page.waitForURL(`**${home}`); await page.getByRole('button', { name: 'Passer le guide' }).click(); } await page.waitForURL(`**${home}`); };
 
 const demo = await open(1440, 900);
 await demo.goto(`${site}/demo`);
@@ -18,7 +18,7 @@ await home.goto(site); await home.waitForTimeout(500); await shot(home, 'accueil
 
 const agency = await open(1440, 900);
 await login(agency, 'Agence', '/national');
-await agency.locator('.maplibregl-marker').first().waitFor();
+await agency.locator('.maplibregl-marker button').first().waitFor();
 
 const phone = await open(390, 780, 2);
 await phone.goto(`${site}/m/${await demo.locator('iframe').getAttribute('src').then((s) => s.match(/\/m\/([A-Za-z0-9]+)/)[1])}`);

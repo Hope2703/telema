@@ -33,7 +33,7 @@ class DemoController
         $machine = $this->star();
 
         return Inertia::render('Demo', [
-            'initial' => $this->snapshot->build(), 'definitions' => Statistics::DEFINITIONS,
+            'initial' => $this->snapshot->build(['province' => NationalSnapshot::KINSHASA]), 'definitions' => Statistics::DEFINITIONS,
             'machine' => ['token' => $machine->token, 'code' => $machine->short_code, 'name' => $machine->name, 'hospital_id' => $machine->hospital_id],
             'qr' => $qr->svg($machine->reportUrl()), 'url' => $machine->reportUrl(), 'localUrl' => in_array(parse_url($machine->reportUrl(), PHP_URL_HOST), ['localhost', '127.0.0.1'], true),
         ]);
@@ -44,7 +44,8 @@ class DemoController
         $machine = $this->star();
         $incident = $machine->openIncident()->first();
 
-        return response()->json([...$this->snapshot->build(), 'star' => ['status' => $machine->status->value, 'incident' => $incident?->status->value, 'ref' => $incident?->ref]]);
+        // L'histoire se passe à Kinshasa : l'écran y reste.
+        return response()->json([...$this->snapshot->build(['province' => NationalSnapshot::KINSHASA]), 'star' => ['status' => $machine->status->value, 'incident' => $incident?->status->value, 'ref' => $incident?->ref]]);
     }
 
     /** Joue le rôle du responsable ou du technicien, avec les mêmes services et les mêmes règles que l'application. */

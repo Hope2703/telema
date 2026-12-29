@@ -1,3 +1,4 @@
+import { Icon } from '@/field/icons';
 import { LIVE_LABEL, useLive, xsrf } from '@/shared/live';
 import { Logo } from '@/shared/Machine';
 import { Head, Link } from '@inertiajs/react';
@@ -102,7 +103,7 @@ export default function Demo({ initial, definitions, machine, qr, url, localUrl 
     return (
         <div className="dark min-h-dvh bg-ground text-ink"><Head title="Démonstration" />
             <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-                <Link href="/"><Logo /></Link>
+                <div className="flex items-center gap-3"><Link href="/" aria-label="Telema, accueil"><Logo /></Link><Link href="/" className="btn btn-quiet"><Icon name="back" size={18} />Retour au site</Link></div>
                 <div className="flex flex-wrap items-center gap-2"><button className="btn btn-plain" onClick={() => setQrOpen(true)}>Essayer avec mon téléphone</button><button className="btn btn-quiet" disabled={busy} onClick={() => void reset()}>{busy ? 'Remise à zéro…' : 'Réinitialiser'}</button></div>
             </header>
             <main className="mx-auto max-w-[110rem] px-4 pb-6 sm:px-6">
@@ -132,7 +133,7 @@ export default function Demo({ initial, definitions, machine, qr, url, localUrl 
                     <section aria-label="Écran de l'agence nationale" className="flex min-w-0 flex-col gap-4">
                         <Figures s={s} definitions={definitions} />
                         <div className="grid gap-4 xl:h-[clamp(36rem,calc(100dvh-26rem),46rem)] xl:grid-cols-[1fr_22rem]">
-                            <div className="panel relative h-[30rem] overflow-hidden xl:h-auto"><MapView hospitals={s.hospitals} selected={selected} onSelect={setSelected} link={linkOf(s, selected)} dark className="h-full" /><p className="absolute top-3 left-3 rounded-md bg-ground/85 px-2 py-1 text-sm font-bold" role="status">{LIVE_LABEL[state]}</p></div>
+                            <div className="panel relative h-[30rem] overflow-hidden xl:h-auto"><MapView hospitals={s.hospitals} selected={selected} onSelect={setSelected} link={linkOf(s, selected)} province="CD-KN" dark className="h-full" /><p className="absolute top-3 left-3 rounded-md bg-ground/85 px-2 py-1 text-sm font-bold" role="status">{LIVE_LABEL[state]}</p></div>
                             <div className="flex min-h-0 flex-col gap-4">{alert && <MaxAlert key={alert.id} alert={alert} onShow={() => setSelected(machine.hospital_id)} />}<div className="panel min-h-0 flex-1 overflow-hidden"><h2 className="px-4 pt-3 text-lg">Derniers événements</h2><Feed s={s} limit={alert ? 4 : 7} /></div></div>
                         </div>
                     </section>

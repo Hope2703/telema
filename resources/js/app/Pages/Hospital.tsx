@@ -8,7 +8,7 @@ import { AlertBox, Definition, Empty, IncidentList, useLiveReload } from '../ui/
 import { Shell } from '../ui/Shell';
 
 type Props = {
-    hospital: { id: number; name: string; city: string; updated_at: string | null; stale: boolean }; manage: boolean;
+    hospital: { id: number; name: string; city: string; commune: string | null; updated_at: string | null; stale: boolean }; manage: boolean;
     figures: { availability: { rate: number | null; machine_days: number }; recovery: { hours: number | null; count: number } }; definitions: Record<string, string>;
     machines: { id: number; name: string; type: MachineType; status: MachineStatus; service: string }[]; incidents: IncidentRow[];
     todo: { confirm: number; assign: number; verify: number; conflicts: number; maintenance: number }; alerts: AlertT[];
@@ -24,7 +24,7 @@ export default function Hospital({ hospital, manage, figures, definitions, machi
     const busy = tasks.filter(([n]) => n > 0);
     return (
         <Shell title={hospital.name} actions={manage && <button type="button" className="btn btn-plain" onClick={() => router.post('/hopital/a-jour', {}, { preserveScroll: true })}><Icon name="check" size={20} />Tout est à jour</button>}>
-            <p className={`-mt-4 mb-6 ${hospital.stale ? 'font-bold text-wait' : 'text-mute'}`}>{hospital.city} · {hospital.stale ? 'donnée ancienne, ' : 'mis à jour '}{ago(hospital.updated_at)} · {LIVE_LABEL[live ? 'live' : 'poll']}</p>
+            <p className={`-mt-4 mb-6 ${hospital.stale ? 'font-bold text-wait' : 'text-mute'}`}>{hospital.commune ? `${hospital.commune}, ${hospital.city}` : hospital.city} · {hospital.stale ? 'donnée ancienne, ' : 'mis à jour '}{ago(hospital.updated_at)} · {LIVE_LABEL[live ? 'live' : 'poll']}</p>
 
             {alerts.length > 0 && <section aria-label="Alertes" className="mb-8 space-y-3">{alerts.map((a) => <AlertBox key={a.id} alert={a} />)}</section>}
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Hospital;
 use App\Models\Machine;
 use App\Models\User;
 use App\Services\DemoWorld;
@@ -20,7 +21,13 @@ class AuthController
 {
     public function home(): Response
     {
-        return Inertia::render('Home', ['demoToken' => config('telema.demo_mode') ? Machine::query()->where('type', 'incubator')->where('status', 'in_service')->orderBy('id')->value('token') : null]);
+        $demo = (bool) config('telema.demo_mode');
+
+        return Inertia::render('Home', [
+            'demoToken' => $demo ? Machine::query()->where('type', 'incubator')->where('status', 'in_service')->orderBy('id')->value('token') : null,
+            // La liste des hôpitaux n'est publique que dans la démonstration, où tout est fictif.
+            'hospitals' => $demo ? Hospital::query()->orderBy('id')->get(['id', 'name', 'city', 'commune', 'province_code', 'lat', 'lng']) : [],
+        ]);
     }
 
     public function show(): Response
@@ -65,7 +72,7 @@ class AuthController
         $user = $request->user();
 
         // Navigation complète : l'espace du technicien est une autre application que celle de la page de connexion.
-        return Inertia::location(redirect()->intended($user->homePath())->getTargetUrl());
+        return Inertia::location(redirect()->intended($user->isTechnician() && $user->needsGuide() ? '/guide' : $user->homePath())->getTargetUrl());
     }
 
     public function logout(Request $request): RedirectResponse

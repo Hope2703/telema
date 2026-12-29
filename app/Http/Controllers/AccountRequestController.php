@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Enums\Role;
+use App\Http\Controllers\Staff\AdminController;
+use App\Models\AccountRequest;
+use App\Models\Hospital;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+use Inertia\Response;
+
+/** Demander un compte, puis décider. Personne n'obtient un accès sans l'accord de l'agence ou de l'administrateur. */
+class AccountRequestController
+{
+    // L'agence et l'administrateur ne se demandent pas ici.
+    private const ROLES = [Role::Manager, Role::Technician];
+
+    public function create(): Response
+    {
+        return Inertia::render('AskAccount', [
+            'hospitals' => Hospital::query()->orderBy('name')->get(['id', 'name', 'city', 'commune']),
+            'roles' => array_map(fn (Role $r) => ['value' => $r->value, 'label' => $r->label()], self::ROLES),
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:120'],
+            'email' => ['required', 'email', 'max:190'],
+            'phone' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9 ]{6,}$/'],
+            'role' => ['required', Rule::enum(Role::class)->only(self::ROLES)],
+            'hospital_id' => ['nullable', 'integer', 'exists:hospitals,id'],
+            'hospital_name' => ['nullable', 'required_without:hospital_id', 'string', 'max:120'],
+            'message' => ['nullable', 'string', 'max:500'],
+        ], ['hospital_name.required_without' => 'Choisissez votre hôpital, ou écrivez son nom.']);
+        $data['email'] = mb_strtolower($data['email']);
+        // Deux envois de la même personne : la demande est mise à jour, pas doublée.
+        AccountRequest::query()->updateOrCreate(['email' => $data['email'], 'status' => 'pending'], $data);
+
+        // Même réponse si l'adresse a déjà un compte : on ne révèle pas qui est inscrit.
+        return back()->with('ok', 'Demande envoyée.');
+    }
+
+    public function accept(Request $request, AccountRequest $accountRequest): RedirectResponse
+    {
+        $hospital = $request->validate(['hospital_id' => ['required', 'integer', 'exists:hospitals,id']])['hospital_id'];
+        $user = DB::transaction(function () use ($request, $accountRequest, $hospital) {
+            $r = AccountRequest::query()->lockForUpdate()->findOrFail($accountRequest->id);
+            if ($r->status !== 'pending') {
+                return 'Cette demande a déjà reçu une réponse.';
+            }
+            if (User::query()->where('email', $r->email)->exists()) {
+                return 'Cette adresse a déjà un compte. Refusez la demande, ou envoyez un nouveau lien depuis la liste.';
+            }
+            $r->update(['status' => 'accepted', 'decided_by' => $request->user()->id, 'decided_at' => now()]);
+
+            return User::query()->create([...$r->only('name', 'email', 'phone', 'role'), 'hospital_id' => $hospital, 'password' => Str::random(48), 'is_active' => true]);
+        });
+        if (is_string($user)) {
+            return back()->withErrors(['rule' => $user]);
+        }
+
+        return back()->with('ok', "Compte créé pour {$user->name}.")->with('secret', AdminController::invite($user));
+    }
+
+    public function refuse(Request $request, AccountRequest $accountRequest): RedirectResponse
+    {
+        AccountRequest::query()->whereKey($accountRequest->id)->where('status', 'pending')->update(['status' => 'refused', 'decided_by' => $request->user()->id, 'decided_at' => now()]);
+
+        return back()->with('ok', 'Demande refusée.');
+    }
+}

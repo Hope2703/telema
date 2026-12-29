@@ -1,4 +1,4 @@
-import { plural } from '@/shared/text';
+import { ago, plural } from '@/shared/text';
 import { router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 import type { Option, Paged } from '../types';
@@ -8,11 +8,28 @@ import { Shell } from '../ui/Shell';
 
 type U = { id: number; name: string; email: string; role: string; roleLabel: string; hospital: string | null; hospital_id: number | null; phone: string | null; active: boolean; me: boolean; locked: boolean };
 
-export default function Users({ page, q, hospitals, roles }: { page: Paged<U>; q: string; hospitals: { id: number; name: string }[]; roles: Option[] }) {
+type Ask = { id: number; name: string; email: string; phone: string | null; hospital_id: number | null; hospital: string | null; roleLabel: string; message: string | null; at: string };
+
+/** Une demande venue du site : on vérifie l'hôpital, puis on accepte ou on refuse. */
+function Request({ r, hospitals }: { r: Ask; hospitals: { id: number; name: string }[] }) {
+    const [hospital, setHospital] = useState(r.hospital_id?.toString() ?? '');
+    const [busy, setBusy] = useState(false);
+    const answer = (verb: 'accepter' | 'refuser') => router.post(`/demandes/${r.id}/${verb}`, verb === 'accepter' ? { hospital_id: hospital } : {}, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) });
+    return (
+        <li className="grid gap-x-6 gap-y-3 p-4 md:grid-cols-[1fr_15rem_auto] md:items-end">
+            <div className="min-w-0 leading-snug md:self-center"><strong>{r.name}</strong>, {r.roleLabel.toLowerCase()}<span className="block text-[0.95rem] break-all text-mute">{r.email}{r.phone && ` · ${r.phone}`} · {ago(r.at)}</span>{!r.hospital_id && <span className="block">Hôpital écrit par la personne : <strong>{r.hospital}</strong></span>}{r.message && <span className="block">« {r.message} »</span>}</div>
+            <Select label={`Hôpital de ${r.name}`} value={hospital} placeholder="Choisir l'hôpital" options={hospitals.map((h) => ({ value: String(h.id), label: h.name }))} onChange={setHospital} />
+            <div className="flex gap-2"><button type="button" className="btn btn-main" disabled={!hospital || busy} onClick={() => answer('accepter')} aria-label={`Accepter ${r.name}`}>Accepter</button><button type="button" className="btn btn-plain" disabled={busy} onClick={() => answer('refuser')} aria-label={`Refuser ${r.name}`}>Refuser</button></div>
+        </li>
+    );
+}
+
+export default function Users({ page, q, hospitals, roles, requests }: { requests: Ask[]; page: Paged<U>; q: string; hospitals: { id: number; name: string }[]; roles: Option[] }) {
     const [edit, setEdit] = useState<U | 'new' | null>(null);
     return (
         <Shell title="Comptes" actions={<button className="btn btn-main" onClick={() => setEdit('new')}>Créer un compte</button>}>
             <Secret label="Lien pour choisir le mot de passe, à transmettre à la personne. Il est aussi parti par e-mail." />
+            {requests.length > 0 && <section aria-labelledby="asks" className="mb-9"><h2 id="asks" className="mb-3 text-xl">{plural(requests.length, 'demande de compte', 'demandes de compte')}</h2><ul className="panel divide-y divide-line">{requests.map((r) => <Request key={r.id} r={r} hospitals={hospitals} />)}</ul></section>}
             <div className="mb-5 max-w-md"><Search label="Chercher par nom ou e-mail" value={q} onChange={(v) => applyFilters({ q: v })} /></div>
             <p className="mb-2 text-mute" role="status">{plural(page.total, 'compte')}</p>
             <ul className="panel divide-y divide-line">

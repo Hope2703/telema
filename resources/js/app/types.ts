@@ -1,8 +1,10 @@
 import type { Reverb } from '@/shared/live';
 import type { MachineStatus, MachineType } from '@/shared/Machine';
 
+export type RoleKey = 'technician' | 'manager' | 'agency' | 'admin';
 export type Shared = {
-    auth: { name: string; role: 'technician' | 'manager' | 'agency' | 'admin'; roleLabel: string; hospital: { id: number; name: string } | null; unread: number } | null;
+    auth: { name: string; email: string; role: RoleKey; roleLabel: string; hospital: { id: number; name: string } | null; unread: number } | null;
+    guide: boolean; counts: Record<string, number>;
     flash: { ok: string | null; secret: string | null }; demo: boolean; reverb: Reverb; errors: Record<string, string>;
 };
 export type Paged<T> = { rows: T[]; current: number; last: number; total: number };
@@ -18,10 +20,12 @@ export type IncidentRow = {
 };
 export type Line = { id: number; type: string; text: string; detail: string | null; actor: string; at: string; to: string | null; photo: string | null; ref: string | null };
 export type HospitalPoint = {
-    id: number; name: string; city: string; province: string; lat: number; lng: number; standing: number; degraded: number; down: number; total: number; open: number; vital: number; state: 'vital' | 'down' | 'ok';
+    id: number; name: string; city: string; commune: string | null; province: string; lat: number; lng: number; standing: number; degraded: number; down: number; total: number; open: number; vital: number; state: 'vital' | 'down' | 'ok';
     icon: { type: MachineType; status: MachineStatus } | null; availability: number | null; updated_at: string | null; stale: boolean; machines: { id: number; type: MachineType; name: string; status: MachineStatus }[];
 };
+export type Zone = { hospitals: number; down: number };
 export type Snapshot = {
     figures: { standing: number; down: number; vital: number; recovery_hours: number | null; recovery_count: number }; hospitals: HospitalPoint[]; alerts: AlertT[];
     feed: { id: number; text: string; to: string | null; type: string; hospital: string; hospital_id: number; machine: string | null; at: string }[]; at: string;
+    elsewhere: number; zones: { kinshasa: Zone; country: Zone };
 };

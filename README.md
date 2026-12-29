@@ -39,8 +39,8 @@ Mot de passe commun : **`Telema-Demo-2026`**. La page de connexion propose aussi
 |---|---|---|
 | Administrateur | `admin@demo.telema.test` | Tout voir. Configurer hôpitaux, comptes, réglages et accès API |
 | Agence nationale | `agence@demo.telema.test` | Carte, alertes, rapports de tous les hôpitaux. Gérer les comptes, sauf les administrateurs |
-| Responsable d'hôpital | `responsable1@…` à `responsable8@demo.telema.test` | Pannes, machines, étiquettes et rapports de son hôpital seulement |
-| Technicien | `technicien1@…` à `technicien10@demo.telema.test` | Ses interventions, même sans réseau |
+| Responsable d'hôpital | `responsable1@…` à `responsable12@demo.telema.test` | Pannes, machines, étiquettes et rapports de son hôpital seulement |
+| Technicien | `technicien1@…` à `technicien14@demo.telema.test` | Ses interventions, même sans réseau |
 | Infirmière | aucun compte | Signaler et suivre une panne |
 
 `responsable1`, `technicien1` et `technicien2` sont dans le même hôpital, celui de l'histoire guidée.
@@ -57,6 +57,18 @@ le mot de passe et n'en propose aucun.
 Si PHP répond « could not find driver », l'extension PostgreSQL n'est pas active dans votre `php.ini`. `npm run setup` et
 `npm run local` s'en passent ; pour les commandes `php artisan`, activez `pdo_pgsql`.
 
+## Obtenir un compte
+
+On ne s'inscrit pas seul : un compte ouvre les données d'un hôpital. La personne remplit « Demander un compte » sur le site.
+L'agence ou l'administrateur accepte dans « Comptes ». Un e-mail part avec un lien pour choisir son mot de passe.
+À la première connexion, un guide explique le rôle de chacun.
+
+## Kinshasa, puis le pays
+
+La vue nationale s'ouvre sur Kinshasa, commune par commune : six hôpitaux fictifs dans six communes. « Tout le pays » montre
+les 26 provinces. Pour étendre, l'administrateur ajoute un hôpital dans « Hôpitaux », puis on ouvre le compte de son
+responsable et on imprime les étiquettes. Rien à changer dans le code.
+
 ## Vérifier
 
 ```
@@ -65,7 +77,7 @@ npm test                         envoi hors ligne
 npm run types                    types TypeScript
 composer analyse                 types PHP
 npx playwright install chromium  une seule fois
-npm run e2e                      parcours complets, accessibilité, trois largeurs d'écran
+npm run e2e                      parcours complets, accessibilité, quatre tailles d'écran
 ```
 
 ## Lire ensuite
@@ -76,4 +88,4 @@ npm run e2e                      parcours complets, accessibilité, trois largeu
 - [DECISIONS.md](DECISIONS.md) : choix faits et raisons
 - [LIMITES.md](LIMITES.md) : ce qui manque ou n'a pas été vérifié
 
-Contours des provinces : geoBoundaries et contributeurs OpenStreetMap, licence ODbL.
+Contours des provinces : geoBoundaries. Contours des communes de Kinshasa : © contributeurs OpenStreetMap. Licence ODbL.

@@ -19,6 +19,7 @@ const P: Record<string, ReactNode> = {
     scan: <><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16" /></>,
     clock: <><circle cx="12" cy="12" r="8.500" /><path d="M12 7v5l3.500 2" /></>,
     off: <><path d="M3 3l18 18M8.500 15a5 5 0 0 1 7 0M5 11.500a10 10 0 0 1 5-2.700M14 8.800a10 10 0 0 1 5 2.700M12 19h.01" /></>,
+    user: <><circle cx="12" cy="8" r="4" /><path d="M4.500 20.500c0-4 3-6.500 7.500-6.500s7.500 2.500 7.500 6.500" /></>,
     close: <path d="M6 6l12 12M18 6L6 18" />,
     note: <><path d="M5 4h14v16H5z" /><path d="M8.500 9h7M8.500 13h7M8.500 17h4" /></>,
     part: <><circle cx="12" cy="12" r="3" /><path d="M12 3l1.500 3h-3zM12 21l1.500-3h-3zM3 12l3-1.500v3zM21 12l-3-1.500v3z" /><circle cx="12" cy="12" r="6.500" /></>,

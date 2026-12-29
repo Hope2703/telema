@@ -16,7 +16,7 @@ test('le jeu de données est complet et toujours identique', function () {
     $world->reset();
     $print = fn () => [Machine::orderBy('id')->get(['id', 'name', 'model', 'status', 'short_code', 'token'])->makeVisible('token')->toArray(), Incident::orderBy('id')->pluck('status', 'ref')->toArray()];
     $first = $print();
-    expect(Hospital::count())->toBe(8)->and(Machine::count())->toBeGreaterThanOrEqual(58)->toBeLessThanOrEqual(65)->and(User::where('role', 'technician')->count())->toBe(10)
+    expect(Hospital::count())->toBe(12)->and(Hospital::where('province_code', 'CD-KN')->whereNotNull('commune')->count())->toBe(6)->and(Machine::count())->toBeGreaterThanOrEqual(75)->toBeLessThanOrEqual(90)->and(User::where('role', 'technician')->count())->toBe(14)
         ->and(Incident::count())->toBeGreaterThan(40);
 
     $mosala = Hospital::where('name', 'Hôpital Démo Mosala')->first();
@@ -74,8 +74,8 @@ test('chaque page s\'ouvre avec les données de démonstration', function (strin
         $this->get($url)->assertOk();
     }
 })->with([
-    ['admin', ['/comptes', '/hopitaux', '/hopitaux/1', '/reglages', '/api-jetons', '/api-documentation', '/national']],
+    ['admin', ['/comptes', '/hopitaux', '/hopitaux/1', '/profil', '/guide', '/reglages', '/api-jetons', '/api-documentation', '/national']],
     ['agence', ['/national', '/national/donnees?type=incubator&state=down&province=CD-KN', '/hopitaux/1', '/comptes', '/pannes', '/machines/1', '/maintenance', '/alertes', '/alertes?voir=passees', '/rapports', '/rapports/pdf', '/notifications']],
     ['responsable1', ['/hopital', '/pannes?state=closed', '/machines?q=couv', '/machines/ajouter', '/machines/1/modifier', '/importer', '/importer/modele', '/etiquettes', '/etiquettes/pdf?ids[]=1&ids[]=2', '/rapports/pdf', '/machines/1/fhir']],
-    ['technicien1', ['/terrain', '/terrain/panne/XXXX', '/terrain/donnees', '/notifications']],
+    ['technicien1', ['/guide', '/profil', '/terrain', '/terrain/panne/XXXX', '/terrain/donnees', '/notifications']],
 ]);

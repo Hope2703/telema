@@ -42,7 +42,7 @@ class HospitalController
         $availability = $this->statistics->availabilityByHospital(now()->subDays(30), now(), [$hospital->id])[$hospital->id] ?? ['rate' => null, 'machine_days' => 0];
 
         return Inertia::render('Hospital', [
-            'hospital' => [...$hospital->only('id', 'name', 'city'), 'updated_at' => $hospital->last_update_at?->toIso8601String(), 'stale' => $hospital->isStale()],
+            'hospital' => [...$hospital->only('id', 'name', 'city', 'commune'), 'updated_at' => $hospital->last_update_at?->toIso8601String(), 'stale' => $hospital->isStale()],
             'manage' => $manage,
             'figures' => [
                 'availability' => $availability,
