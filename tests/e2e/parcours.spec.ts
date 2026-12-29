@@ -45,6 +45,24 @@ for (const [width, height, name] of [[360, 740, 'Moniteur 1'], [768, 1024, 'Moni
     });
 }
 
+test('technicien : un formulaire ouvert pendant un enregistrement lent ne se referme pas', async ({ browser }) => {
+    const { page, context } = await as(browser, 'technicien');
+    // Téléphone lent : chaque écriture dans la mémoire du téléphone attend.
+    await page.addInitScript(() => {
+        const done = Object.getOwnPropertyDescriptor(IDBTransaction.prototype, 'oncomplete')!;
+        Object.defineProperty(IDBTransaction.prototype, 'oncomplete', { ...done, set(this: IDBTransaction, f: ((e: Event) => void) | null) { done.set!.call(this, f && ((e: Event) => setTimeout(() => f.call(this, e), 700))); } });
+    });
+    await page.goto('/terrain');
+    await page.getByRole('link', { name: /Échographe|Moniteur|Couveuse/ }).first().click();
+    await page.getByRole('button', { name: 'Note', exact: true }).click();
+    await page.getByLabel('Note').fill('Fusible commandé');
+    await page.getByRole('button', { name: 'Ajouter la note' }).click();
+    await page.getByRole('button', { name: 'Pièce utilisée' }).click();
+    await page.waitForTimeout(1500);
+    await expect(page.getByLabel('Pièce utilisée')).toBeVisible();
+    await context.close();
+});
+
 test('gestion : ajouter une machine, importer un fichier faux puis juste, étiquettes, comptes', async ({ browser }) => {
     const { page, context } = await as(browser, 'responsable');
     await page.goto('/machines/ajouter');

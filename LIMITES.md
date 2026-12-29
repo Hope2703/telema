@@ -24,12 +24,12 @@
 
 ## Pas vérifié
 
-- **Vrais téléphones.** Tests faits dans Chromium aux tailles 360, 768, 1366 et 1440 px. Ni Safari (iPhone), ni Firefox, ni un
-  appareil physique n'ont été essayés.
+- **Vrais téléphones.** GitHub rejoue les parcours dans Chromium, Firefox et WebKit (le moteur de Safari). Aucun appareil
+  physique n'a été essayé, ni le vrai Safari d'un iPhone.
 - **Lecteurs d'écran.** Les contrôles automatiques axe passent et le clavier est testé. NVDA et TalkBack n'ont pas été essayés.
 - **Lingala.** Les textes doivent être relus par une personne dont c'est la langue avant tout usage.
-- **FHIR.** L'export a passé un contrôle de structure R4 avec la bibliothèque `fhir` (npm). Le validateur officiel HL7
-  demande Java, absent de cet ordinateur : il reste à passer.
+- **FHIR.** Le validateur officiel de HL7 accepte la structure des exports, sans contrôle des terminologies en ligne. Aucun
+  autre logiciel de santé n'a encore été relié.
 - **Charge.** 300 téléphones simulés, 30 à la fois, sur une même machine : 300 signalements reçus, aucune perte, une seule
   panne (`scripts/charge.mjs`). C'était sur un ordinateur portable, avec le petit serveur de PHP qui répond à une demande à
   la fois : la moitié des réponses prenait plus de 3 secondes. À refaire sur le vrai serveur.

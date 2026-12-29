@@ -150,3 +150,13 @@ test('depuis la démonstration, un visiteur entre dans un rôle d\'un appui', as
     await page.getByRole('button', { name: 'Passer le guide' }).click();
     await expect(page.getByRole('heading', { name: 'Avec le temps' })).toBeVisible();
 });
+
+test('sans WebGL, la page nationale le dit et la liste des hôpitaux reste là', async ({ page }) => {
+    await page.addInitScript(() => {
+        const real = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) { return kind.startsWith('webgl') ? null : (real as (...a: unknown[]) => unknown).call(this, kind, ...rest); } as typeof real;
+    });
+    await login(page, 'agence');
+    await expect(page.getByText('La carte ne peut pas s\'afficher sur cet appareil.')).toBeVisible();
+    await expect(page.getByRole('heading', { name: /6 hôpitaux/ })).toBeVisible();
+});

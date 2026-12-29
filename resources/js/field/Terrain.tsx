@@ -147,7 +147,8 @@ function InterventionView({ i, m, pending }: { i: Intervention; m: FleetMachine;
     const main = mainAction(i);
     const send = async (action: FieldAction, extra: Record<string, string> = {}, photo?: Blob) => {
         await enqueue('action', m.name, { ref: i.ref, action, base_version: String(i.version), ...extra }, photo);
-        setForm(null);
+        // On ne ferme que le formulaire envoyé : la personne a pu en ouvrir un autre pendant l'enregistrement.
+        setForm((open) => (open === form ? null : open));
     };
     const photo = async (file?: File) => {
         if (!file) return;
