@@ -54,9 +54,14 @@ test('technicien : un formulaire ouvert pendant un enregistrement lent ne se ref
     });
     await page.goto('/terrain');
     await page.getByRole('link', { name: /Échographe|Moniteur|Couveuse/ }).first().click();
+    const place = async () => (await page.getByRole('heading', { level: 1 }).boundingBox())!.y;
+    const before = await place();
     await page.getByRole('button', { name: 'Note', exact: true }).click();
     await page.getByLabel('Note').fill('Fusible commandé');
     await page.getByRole('button', { name: 'Ajouter la note' }).click();
+    await expect(page.getByText(/à envoyer|Envoi en cours/).first()).toBeVisible();
+    // Annoncer un envoi ne déplace rien : sinon, l'appui suivant tombe à côté.
+    expect(await place()).toBe(before);
     await page.getByRole('button', { name: 'Pièce utilisée' }).click();
     await page.waitForTimeout(1500);
     await expect(page.getByLabel('Pièce utilisée')).toBeVisible();

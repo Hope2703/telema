@@ -48,7 +48,7 @@ export function Terrain() {
     const shown: LiveState = online ? state : 'offline';
 
     return (
-        <Frame state={shown} at={data.at} back={!!page} name={data.user.name} place={data.user.hospital}>
+        <Frame state={shown} at={data.at} waiting={actions.filter((i) => i.state !== 'received' && i.state !== 'refused')} back={!!page} name={data.user.name} place={data.user.hospital}>
             <Envois items={actions} />
             {page === 'panne' && !incident && <Empty title="Cette panne n'est plus dans votre liste">Elle est close, confiée à quelqu'un d'autre ou pas encore confirmée par le responsable.</Empty>}
             {incident && machine && <InterventionView key={incident.ref} i={incident} m={machine} pending={actions.filter((a) => a.fields.ref === incident.ref)} />}
@@ -59,7 +59,7 @@ export function Terrain() {
     );
 }
 
-function Frame({ children, state, at, back, name, place }: { children: ReactNode; state: LiveState; at?: string; back?: boolean; name?: string; place?: string }) {
+function Frame({ children, state, at, waiting = [], back, name, place }: { children: ReactNode; state: LiveState; at?: string; waiting?: OutboxItem[]; back?: boolean; name?: string; place?: string }) {
     const [menu, setMenu] = useState(false);
     const logout = async () => {
         // Rien du compte ne reste lisible sur un téléphone partagé.
@@ -78,7 +78,11 @@ function Frame({ children, state, at, back, name, place }: { children: ReactNode
                 </div>
             </header>
             {menu && <div id="compte" className="enter panel mt-2 p-2">{name && <p className="border-b border-line px-3 pt-1 pb-2"><strong>{name}</strong><span className="block text-sm text-mute">Technicien{place && `, ${place}`}</span></p>}<ul>{[['/profil', 'Mon profil'], ['/guide', 'Qui fait quoi : le guide'], ['/', 'Retour au site']].map(([href, label]) => <li key={href}><a href={href} className="flex min-h-12 items-center rounded-lg px-3 hover:bg-ground">{label}</a></li>)}<li className="border-t border-line"><button type="button" className="flex min-h-12 w-full items-center px-3" onClick={() => void logout()}>Se déconnecter</button></li></ul></div>}
-            <p className={`mt-2 flex items-center gap-1.5 text-sm ${state === 'offline' ? 'font-bold text-wait' : 'text-mute'}`} role="status">{state === 'offline' && <Icon name="off" size={18} />}{LIVE_LABEL[state]}{at && state !== 'live' && ` · lu ${ago(at)}`}</p>
+            {/* Les envois s'annoncent sur cette ligne, déjà là : un bandeau qui apparaît ferait bouger les boutons sous le doigt. */}
+            <div className="mt-2 flex h-6 items-center justify-between gap-3 text-sm whitespace-nowrap">
+            <p className={`flex min-w-0 items-center gap-1.5 overflow-hidden ${state === 'offline' ? 'font-bold text-wait' : 'text-mute'}`} role="status">{state === 'offline' && <Icon name="off" size={18} />}{LIVE_LABEL[state]}{at && state !== 'live' && !waiting.length && ` · lu ${ago(at)}`}</p>
+            {waiting.length > 0 && <p className="flex items-center gap-1.5 font-bold text-info"><Icon name="phone" size={18} />{waiting.some((i) => i.state === 'sending') ? 'Envoi en cours' : `${waiting.length} à envoyer`}</p>}
+            </div>
             <main className="flex-1">{children}</main>
             <footer className="mt-10 border-t border-line pt-3 text-center text-sm text-mute">Démonstration non officielle, données fictives</footer>
         </div>
@@ -91,13 +95,11 @@ const NAMES: Record<string, string> = { accept: 'Accepter', start: 'Démarrer', 
 
 function Envois({ items }: { items: OutboxItem[] }) {
     const signin = items.some((i) => i.state === 'signin');
-    const waiting = items.filter((i) => i.state === 'queued' || i.state === 'sending' || i.state === 'signin');
     const attention = items.filter((i) => i.state === 'refused' || (i.state === 'received' && i.outcome === 'conflict'));
-    if (!waiting.length && !attention.length) return null;
+    if (!signin && !attention.length) return null;
     return (
         <section className="mt-3 rounded-xl bg-info-wash p-3 text-[0.95rem]" aria-label="Envois">
-            {waiting.length > 0 && <p className="flex items-center gap-2 font-bold text-info"><Icon name="phone" size={20} />{plural(waiting.length, 'action enregistrée', 'actions enregistrées')} sur ce téléphone, {waiting.some((i) => i.state === 'sending') ? 'envoi en cours' : 'en attente du réseau'}</p>}
-            {signin && <p className="mt-2">Votre session a expiré. <a className="link font-bold" href="/connexion">Reconnectez-vous</a> : l'envoi reprendra, rien n'est perdu.</p>}
+            {signin && <p>Votre session a expiré. <a className="link font-bold" href="/connexion">Reconnectez-vous</a> : l'envoi reprendra, rien n'est perdu.</p>}
             {attention.map((i) => (
                 <div key={i.uuid} className="mt-2 border-t border-line pt-2">
                     <p><strong>{NAMES[i.fields.action ?? ''] ?? i.title}, {i.title}.</strong> {i.outcome === 'conflict' ? 'Reçu, mais la panne avait changé entre-temps. Les deux versions sont gardées, le responsable va trancher.' : i.error}</p>

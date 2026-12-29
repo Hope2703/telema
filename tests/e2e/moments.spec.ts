@@ -81,9 +81,9 @@ test('technicien sans réseau : ses gestes attendent, puis partent dans l\'ordre
     await page.getByRole('button', { name: 'Déclarer réparée' }).click();
     await page.getByLabel('Qu\'avez-vous fait ?').fill('Joint changé');
     await page.getByRole('button', { name: 'Déclarer réparée' }).click();
-    await expect(page.getByText('3 actions enregistrées sur ce téléphone')).toBeVisible();
+    await expect(page.getByText('3 à envoyer')).toBeVisible();
     await context.setOffline(false);
-    await expect(page.getByText('actions enregistrées sur ce téléphone')).toHaveCount(0, { timeout: 10_000 });
+    await expect(page.getByText(/à envoyer|Envoi en cours/)).toHaveCount(0, { timeout: 10_000 });
     await page.reload();
     await expect(page.getByText('Réparée, à vérifier').first()).toBeVisible();
     await context.close();

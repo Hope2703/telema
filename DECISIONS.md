@@ -30,3 +30,4 @@
 | 26 | Graphiques en SVG écrits ici, sans bibliothèque | Trois formes suffisent. Moins de poids, et un tableau de chiffres sous chacun. Rouge et bleu vérifiés pour les daltoniens. |
 | 27 | Texte en Figtree au lieu d'Atkinson | Les zéros barrés d'Atkinson gênaient la lecture des chiffres. |
 | 28 | L'envoi page fermée ne concerne que les signalements | Une action de technicien demande sa session ; on ne la rejoue pas dans son dos. |
+| 29 | Les envois en attente du technicien s'annoncent sur la ligne d'état, déjà présente | Un bandeau qui apparaissait puis disparaissait déplaçait les boutons : l'appui tombait à côté. Trouvé par les tests WebKit. |

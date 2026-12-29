@@ -81,8 +81,10 @@ jobs:
       - *node
       - *installer
       - run: npx playwright install --with-deps ${{ matrix.navigateur }}
-      - run: npx playwright test ${{ matrix.navigateur == 'chromium' && ' ' || 'moments navigation parcours' }}
-        env: { NAVIGATEUR: '${{ matrix.navigateur }}' }
+      - if: matrix.navigateur == 'firefox'
+        run: sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0 libegl-mesa0
+      - run: xvfb-run -a npx playwright test ${{ matrix.navigateur == 'chromium' && ' ' || 'moments navigation parcours' }}
+        env: { NAVIGATEUR: '${{ matrix.navigateur }}', LIBGL_ALWAYS_SOFTWARE: '1' }
       - if: failure()
         uses: actions/upload-artifact@v6
         with: { name: 'traces-${{ matrix.navigateur }}', path: test-results, retention-days: 5 }

@@ -16,7 +16,7 @@ export default defineConfig({
     reporter: 'list',
     // NAVIGATEUR=firefox ou webkit (le moteur de Safari) : utilisé par GitHub Actions.
     use: { browserName: (process.env.NAVIGATEUR ?? 'chromium') as 'chromium' | 'firefox' | 'webkit', baseURL: `http://localhost:${port}`, locale: 'fr-FR', timezoneId: 'Africa/Kinshasa', viewport: { width: 1440, height: 900 }, trace: 'retain-on-failure',
-        // Sans carte graphique, Firefox coupe WebGL : la carte a besoin de son rendu logiciel.
-        launchOptions: process.env.NAVIGATEUR === 'firefox' ? { firefoxUserPrefs: { 'webgl.force-enabled': true } } : {} },
+        // Sans fenêtre ni carte graphique, Firefox coupe WebGL. La CI lui donne un écran virtuel (xvfb) et un pilote logiciel.
+        headless: process.env.NAVIGATEUR !== 'firefox', launchOptions: process.env.NAVIGATEUR === 'firefox' ? { firefoxUserPrefs: { 'webgl.force-enabled': true } } : {} },
     webServer: { command: 'node scripts/e2e-server.mjs', url: `http://localhost:${port}/up`, env, timeout: 120_000, reuseExistingServer: true },
 });
