@@ -118,3 +118,35 @@ test('signaler : caméra refusée, la page explique et propose autre chose', asy
     await page.getByRole('link', { name: 'Telema, accueil' }).click();
     await expect(page).toHaveURL(/\/$/);
 });
+
+test('après la déconnexion, « précédent » ne remontre rien du compte', async ({ page }) => {
+    await login(page, 'agence');
+    await page.getByRole('navigation', { name: 'Principal' }).getByRole('link', { name: 'Machines' }).click();
+    await expect(page.getByRole('heading', { name: 'Machines', exact: true })).toBeVisible();
+    await page.locator('button[aria-controls="compte"]').click();
+    await page.getByRole('button', { name: 'Se déconnecter' }).click();
+    await expect(page.getByRole('link', { name: 'Se connecter' }).first()).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole('heading', { name: 'Se connecter' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Machines', exact: true })).toHaveCount(0);
+});
+
+test('graphiques : la souris donne le chiffre du jour, et le tableau dit la même chose', async ({ page }) => {
+    await page.goto('/');
+    const chart = page.getByRole('figure').filter({ hasText: 'Machines debout' });
+    const svg = chart.getByRole('img');
+    await svg.scrollIntoViewIfNeeded();
+    const box = (await svg.boundingBox())!;
+    await page.mouse.move(box.x + box.width - 12, box.y + 60);
+    const shown = (await chart.locator('.pointer-events-none strong').textContent())!;
+    await chart.getByText('Voir les chiffres').click();
+    await expect(chart.getByRole('row').nth(1).getByRole('cell').last()).toHaveText(shown);
+});
+
+test('depuis la démonstration, un visiteur entre dans un rôle d\'un appui', async ({ page }) => {
+    await page.goto('/demo');
+    await page.getByRole('button', { name: /^Responsable d'hôpital/ }).click();
+    await page.waitForURL('**/hopital');
+    await page.getByRole('button', { name: 'Passer le guide' }).click();
+    await expect(page.getByRole('heading', { name: 'Avec le temps' })).toBeVisible();
+});

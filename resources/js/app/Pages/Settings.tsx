@@ -5,7 +5,7 @@ import { Shell } from '../ui/Shell';
 type S = Record<'escalation_manager_minutes' | 'escalation_agency_minutes' | 'stale_after_days' | 'recurrence_count' | 'recurrence_days' | 'sister_count' | 'emergency_phone' | 'retention_months', string | number>;
 const GROUPS: [string, string, [keyof S, string][]][] = [
     ['Pannes vitales sans réponse', 'Le délai court à partir de la réception du signalement.', [['escalation_manager_minutes', 'Prévenir le responsable après (minutes)'], ['escalation_agency_minutes', 'Prévenir l\'agence après (minutes)']]],
-    ['Panne à répétition', 'Au-delà, la machine passe « à surveiller ».', [['recurrence_count', 'Nombre de pannes'], ['recurrence_days', 'Sur combien de jours']]],
+    ['Panne à répétition', 'Au-delà, la machine passe « à surveiller ».', [['recurrence_count', 'Nombre de pannes'], ['recurrence_days', 'Sur combien de jours']]],
     ['Vue nationale', 'Un hôpital silencieux s\'affiche en gris, jamais en vert.', [['stale_after_days', 'Donnée ancienne après (jours)'], ['sister_count', 'Machines sœurs proposées']]],
     ['Secours et conservation', 'Le numéro apparaît sur les étiquettes et sur la page sans réseau.', [['emergency_phone', 'Numéro de secours'], ['retention_months', 'Garder photos et commentaires (mois)']]],
 ];

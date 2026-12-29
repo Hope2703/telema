@@ -45,7 +45,7 @@ class TechnicianController
 
             return [
                 'ref' => $i->ref, 'machine_id' => $i->machine_id, 'status' => $i->status->value, 'severity' => $i->severity->value, 'symptom' => $i->symptom->value,
-                'mine' => $i->assigned_to === $user->id, 'accepted' => $i->accepted_at !== null, 'version' => $i->version,
+                'mine' => $i->assigned_to === $user->id, 'accepted' => $i->accepted_at !== null, 'can_photo' => ! config('telema.showcase'), 'version' => $i->version,
                 'since' => $i->first_reported_at->toIso8601String(), 'score' => $score, 'reason' => $reason,
                 'comments' => $i->reports->pluck('comment')->filter()->values(),
                 'photos' => $i->reports->map(fn (Report $r) => $r->getAttribute('photo_id'))->filter()->values(),
@@ -101,7 +101,7 @@ class TechnicianController
             'note' => ['nullable', 'required_if:action,note', 'string', 'max:1000'],
             'part_name' => ['nullable', 'required_if:action,part', 'string', 'max:120'],
             'part_quantity' => ['nullable', 'integer', 'min:1', 'max:999'],
-            'photo' => ['nullable', 'required_if:action,photo', 'file', 'max:'.config('telema.photo.max_kb'), 'mimetypes:image/jpeg,image/png,image/webp'],
+            'photo' => [config('telema.showcase') ? 'prohibited' : 'nullable', 'required_if:action,photo', 'file', 'max:'.config('telema.photo.max_kb'), 'mimetypes:image/jpeg,image/png,image/webp'],
             'happened_at' => ['nullable', 'date'],
             'client_now' => ['nullable', 'date'],
         ]);

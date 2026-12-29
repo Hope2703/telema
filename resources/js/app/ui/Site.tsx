@@ -43,10 +43,10 @@ export function SiteFooter() {
     return (
         <footer className="border-t border-line">
             <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-10 sm:grid-cols-[1.6fr_1fr_1fr] sm:px-6">
-                <div><Logo /><p className="mt-2 max-w-[38ch] text-mute">« Telema » veut dire « lève-toi » en lingala. Démonstration non officielle, données fictives.</p></div>
-                <nav aria-label="Utiliser Telema"><h2 className="text-base">Utiliser</h2><ul className="mt-1"><li><a href="/signaler" className={a}>Signaler une panne</a></li>{demo && <li><Link href="/demo" className={a}>Démonstration</Link></li>}<li><a href="/openapi.json" className={a}>Description de l'API</a></li></ul></nav>
+                <div><Logo /><p className="mt-2 max-w-[38ch] text-mute">« Telema » veut dire « lève-toi » en lingala. Démonstration non officielle, données fictives.</p></div>
+                <nav aria-label="Utiliser Telema"><h2 className="text-base">Utiliser</h2><ul className="mt-1"><li><a href="/signaler" className={a}>Signaler une panne</a></li>{demo && <li><Link href="/demo" className={a}>Démonstration</Link></li>}</ul></nav>
                 <nav aria-label="Compte"><h2 className="text-base">Compte</h2><ul className="mt-1"><li><Link href="/connexion" className={a}>Se connecter</Link></li><li><Link href="/demander-un-compte" className={a}>Demander un compte</Link></li><li><Link href="/mot-de-passe-oublie" className={a}>Mot de passe oublié</Link></li></ul></nav>
-                <p className="text-sm text-mute sm:col-span-3">Contours des provinces : geoBoundaries. Contours des communes : © contributeurs <a className="underline" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL).</p>
+                <p className="text-sm text-mute sm:col-span-3">Contours des provinces : geoBoundaries. Contours des communes : © contributeurs <a className="underline" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL).</p>
             </div>
         </footer>
     );

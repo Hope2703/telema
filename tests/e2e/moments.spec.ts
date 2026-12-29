@@ -103,8 +103,8 @@ test('histoire guidée : lancer, pause, étape suivante, recommencer, réinitial
     await expect(page.getByRole('img', { name: 'Couveuse 1 : En service' })).toBeVisible();
     await page.getByRole('button', { name: 'Recommencer' }).click();
     await expect(title).toHaveText('Une couveuse s\'arrête');
-    await page.getByRole('button', { name: 'Réinitialiser' }).click();
-    await expect(page.getByRole('button', { name: 'Lancer l\'histoire' })).toBeVisible();
+    // Sans compte, personne n'efface la démonstration des autres.
+    await expect(page.getByRole('button', { name: 'Réinitialiser' })).toHaveCount(0);
     await page.getByRole('button', { name: 'Essayer avec mon téléphone' }).click();
     await expect(page.getByRole('img', { name: /QR code/ })).toBeVisible();
 });

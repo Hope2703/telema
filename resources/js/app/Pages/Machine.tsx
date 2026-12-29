@@ -3,17 +3,18 @@ import { date, percent, plural } from '@/shared/text';
 import { Link, router } from '@inertiajs/react';
 import { useState } from 'react';
 import type { IncidentRow, Line } from '../types';
+import { Lifeline } from '../ui/Chart';
 import { Dialog, IncidentList, Input, Timeline, useLiveReload } from '../ui/kit';
 import { Shell } from '../ui/Shell';
 import type { Row } from './Machines';
 
 type Props = {
     machine: Row & { commissioned_on: string | null; retired_at: string | null; retired_reason: string | null; every: number | null; next_maintenance: string | null; vital: boolean };
-    reportUrl: string | null; canManage: boolean; open: IncidentRow | null; availability: { rate: number | null; machine_days: number }; incidents: number; life: Line[];
+    reportUrl: string | null; canManage: boolean; open: IncidentRow | null; availability: { rate: number | null; machine_days: number }; incidents: number; life: Line[]; lifeline: Parameters<typeof Lifeline>[0]['line'];
 };
 
-export default function Machine({ machine: m, reportUrl, canManage, open, availability, incidents, life }: Props) {
-    useLiveReload(['machine', 'open', 'life', 'availability', 'incidents', 'auth']);
+export default function Machine({ machine: m, reportUrl, canManage, open, availability, incidents, life, lifeline }: Props) {
+    useLiveReload(['machine', 'open', 'life', 'availability', 'incidents', 'lifeline', 'auth']);
     const [retire, setRetire] = useState(false);
     const [reason, setReason] = useState('');
     const retired = m.status === 'retired';
@@ -39,6 +40,7 @@ export default function Machine({ machine: m, reportUrl, canManage, open, availa
                 </div>
                 <div className="min-w-0">
                     {open && <section className="mb-8"><h2 className="mb-3 text-xl">Panne en cours</h2><div className="panel overflow-hidden"><IncidentList rows={[open]} /></div></section>}
+                    <div className="mb-8"><Lifeline line={lifeline} /></div>
                     <h2 className="mb-1 text-xl">Passeport</h2><p className="mb-5 text-mute">Toute sa vie, {plural(life.length, 'ligne')}. Le journal ne peut pas être modifié.</p>
                     <Timeline lines={life} />
                 </div>

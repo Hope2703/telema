@@ -1,0 +1,88 @@
+name: Tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Mots de passe jetables : cette base vit quelques minutes, dans la machine de test.
+env:
+  DB_PASSWORD: test-jetable-en-ci
+  PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}/.navigateurs
+
+jobs:
+  code:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services: &base
+      postgres:
+        image: postgres:18
+        env: { POSTGRES_USER: postgres, POSTGRES_PASSWORD: test-jetable-en-ci }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v6
+      - &php
+        uses: shivammathur/setup-php@v2
+        with: { php-version: '8.4', extensions: 'pdo_pgsql, pgsql, gd, exif, intl, mbstring, fileinfo', coverage: none }
+      - &node
+        uses: actions/setup-node@v6
+        with: { node-version: 24, cache: npm }
+      - &installer
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          npm ci
+          cp .env.example .env
+          sed -i "s/^DB_PASSWORD=.*/DB_PASSWORD=$DB_PASSWORD/" .env
+          npm run setup
+      - run: composer audit && npm audit --audit-level=high
+      - run: vendor/bin/pint --test
+      - run: composer analyse
+      - run: npm run types
+      - run: npm test
+      - run: php artisan test --parallel
+      # Le validateur officiel de HL7 lit un export réel, avec l'extension de Telema.
+      - name: Exports FHIR pour le validateur
+        run: php artisan telema:fhir-exemples fhir
+      - uses: actions/upload-artifact@v6
+        with: { name: fhir, path: fhir }
+
+  fhir:
+    needs: code
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v6
+        with: { name: fhir, path: fhir }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21 }
+      - run: |
+          curl -fsSL -o validateur.jar https://github.com/hapifhir/org.hl7.fhir.core/releases/latest/download/validator_cli.jar
+          java -jar validateur.jar fhir/Device-*.json -version 4.0.1 -ig fhir/definitions -tx n/a
+
+  navigateurs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        navigateur: [chromium, firefox, webkit]
+    services: *base
+    steps:
+      - uses: actions/checkout@v6
+      - *php
+      - *node
+      - *installer
+      - run: npx playwright install --with-deps ${{ matrix.navigateur }}
+      - run: npx playwright test ${{ matrix.navigateur == 'chromium' && ' ' || 'moments navigation parcours' }}
+        env: { NAVIGATEUR: '${{ matrix.navigateur }}' }
+      - if: failure()
+        uses: actions/upload-artifact@v6
+        with: { name: 'traces-${{ matrix.navigateur }}', path: test-results, retention-days: 5 }

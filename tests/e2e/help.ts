@@ -21,9 +21,15 @@ export async function as(browser: Browser, who: Who, options = {}): Promise<{ pa
     return { page, context };
 }
 export async function reset(page: Page) {
+    // Remettre à zéro est réservé à l'administrateur : on entre avec lui, puis on ressort.
+    const context = await page.context().browser()!.newContext();
+    const admin = await context.newPage();
+    await login(admin, 'admin');
+    await admin.goto('/demo');
+    await admin.getByRole('button', { name: 'Réinitialiser' }).click();
+    await expect(admin.getByRole('button', { name: 'Réinitialiser' })).toBeEnabled({ timeout: 20_000 });
+    await context.close();
     await page.goto('/demo');
-    await page.getByRole('button', { name: 'Réinitialiser' }).click();
-    await expect(page.getByRole('button', { name: 'Réinitialiser' })).toBeEnabled({ timeout: 20_000 });
 }
 /** Adresse de signalement d'une machine, comme si on scannait son étiquette. */
 export async function scan(page: Page, name: string): Promise<string> {

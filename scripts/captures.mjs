@@ -9,10 +9,16 @@ const shot = (page, name) => page.screenshot({ path: `${dir}/${name}.png` });
 const open = async (width, height, scale = 1.5) => (await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, locale: 'fr-FR', timezoneId: 'Africa/Kinshasa' })).newPage();
 const login = async (page, role, home) => { await page.goto(`${site}/connexion`); await page.getByRole('button', { name: new RegExp(`^${role}`) }).first().click(); if (role === 'Technicien') { await page.waitForURL('**/guide'); await page.getByRole('button', { name: 'Aller à mes interventions' }).click(); } else { await page.waitForURL(`**${home}`); await page.getByRole('button', { name: 'Passer le guide' }).click(); } await page.waitForURL(`**${home}`); };
 
+// Seul l'administrateur remet la démonstration à zéro.
+const admin = await open(1440, 900);
+await login(admin, 'Administrateur', '/comptes');
+await admin.goto(`${site}/demo`);
+await admin.getByRole('button', { name: 'Réinitialiser' }).click();
+await admin.waitForTimeout(2500);
+await admin.context().close();
 const demo = await open(1440, 900);
 await demo.goto(`${site}/demo`);
-await demo.getByRole('button', { name: 'Réinitialiser' }).click();
-await demo.waitForTimeout(2500);
+await demo.waitForTimeout(1000);
 const home = await open(1440, 900);
 await home.goto(site); await home.waitForTimeout(500); await shot(home, 'accueil');
 
@@ -34,6 +40,8 @@ await phone.context().setOffline(false);
 await agency.getByText(/dernière couveuse en service/).first().waitFor({ timeout: 20_000 });
 await agency.waitForTimeout(1800); await shot(agency, 'national');
 await demo.waitForTimeout(500); await shot(demo, 'derniere-couveuse');
+await agency.locator('#tendances').evaluate((e) => window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 90));
+await agency.waitForTimeout(2200); await shot(agency, 'graphiques');
 
 const manager = await open(1440, 900);
 await login(manager, "Responsable d'hôpital", '/hopital'); await manager.waitForTimeout(800); await shot(manager, 'hopital');

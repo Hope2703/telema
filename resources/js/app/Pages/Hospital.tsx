@@ -3,7 +3,8 @@ import { LIVE_LABEL } from '@/shared/live';
 import { Machine, STATUS_LABEL, type MachineStatus, type MachineType } from '@/shared/Machine';
 import { ago, hours, percent, plural } from '@/shared/text';
 import { Link, router } from '@inertiajs/react';
-import type { AlertT, IncidentRow } from '../types';
+import type { AlertT, IncidentRow, Trends } from '../types';
+import { TrendCharts } from '../ui/Chart';
 import { AlertBox, Definition, Empty, IncidentList, useLiveReload } from '../ui/kit';
 import { Shell } from '../ui/Shell';
 
@@ -11,11 +12,11 @@ type Props = {
     hospital: { id: number; name: string; city: string; commune: string | null; updated_at: string | null; stale: boolean }; manage: boolean;
     figures: { availability: { rate: number | null; machine_days: number }; recovery: { hours: number | null; count: number } }; definitions: Record<string, string>;
     machines: { id: number; name: string; type: MachineType; status: MachineStatus; service: string }[]; incidents: IncidentRow[];
-    todo: { confirm: number; assign: number; verify: number; conflicts: number; maintenance: number }; alerts: AlertT[];
+    todo: { confirm: number; assign: number; verify: number; conflicts: number; maintenance: number }; alerts: AlertT[]; trends: Trends;
 };
 
-export default function Hospital({ hospital, manage, figures, definitions, machines, incidents, todo, alerts }: Props) {
-    const live = useLiveReload(['hospital', 'figures', 'machines', 'incidents', 'todo', 'alerts', 'auth'], hospital.id);
+export default function Hospital({ hospital, manage, figures, definitions, machines, incidents, todo, alerts, trends }: Props) {
+    const live = useLiveReload(['hospital', 'figures', 'machines', 'incidents', 'todo', 'alerts', 'trends', 'auth'], hospital.id);
     const down = machines.filter((m) => m.status === 'down').length;
     const tasks = [
         [todo.confirm, 'à confirmer', '/pannes?state=reported'], [todo.assign, 'à assigner', '/pannes'], [todo.verify, 'à vérifier avant remise en service', '/pannes?state=repaired'],
@@ -47,6 +48,7 @@ export default function Hospital({ hospital, manage, figures, definitions, machi
                     </section>
                 </aside>
             </div>
+            <section aria-labelledby="tendances" className="mt-9"><h2 id="tendances" className="mb-3 text-xl">Avec le temps</h2><TrendCharts t={trends} /></section>
         </Shell>
     );
 }

@@ -15,11 +15,11 @@ export default function Login({ accounts, password }: { accounts: Account[]; pas
     const others = accounts.filter((a) => !first.includes(a));
     const enter = (id: number) => router.post('/connexion/demo', { id });
     return (
-        <AuthFrame title="Se connecter" intro={<>Pas encore de compte ? <Link href="/demander-un-compte" className="link font-bold text-ink">Demander un compte</Link></>}>
+        <AuthFrame title="Se connecter" intro={<>Pas encore de compte ? <Link href="/demander-un-compte" className="link font-bold text-ink">Demander un compte</Link></>}>
             <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); f.post('/connexion', { onFinish: () => f.reset('password') }); }}>
                 <Input label="E-mail" type="email" required autoComplete="username" value={f.data.email} onChange={(e) => f.setData('email', e.target.value)} error={f.errors.email} />
                 <PasswordInput label="Mot de passe" autoComplete="current-password" value={f.data.password} onChange={(v) => f.setData('password', v)} error={f.errors.password} />
-                <div className="flex flex-wrap items-center justify-between gap-x-4"><Check label="Rester connecté" checked={f.data.remember} onChange={(v) => f.setData('remember', v)} /><Link href="/mot-de-passe-oublie" className="link inline-flex min-h-11 items-center">Mot de passe oublié ?</Link></div>
+                <div className="flex flex-wrap items-center justify-between gap-x-4"><Check label="Rester connecté" checked={f.data.remember} onChange={(v) => f.setData('remember', v)} /><Link href="/mot-de-passe-oublie" className="link inline-flex min-h-11 items-center">Mot de passe oublié ?</Link></div>
                 <button className="btn btn-main w-full" disabled={f.processing}>{f.processing ? 'Connexion…' : 'Se connecter'}</button>
             </form>
             {accounts.length > 0 && (
@@ -31,7 +31,7 @@ export default function Login({ accounts, password }: { accounts: Account[]; pas
                         </button></li>
                     ))}</ul>
                     <details className="mt-2"><summary className="flex min-h-11 items-center text-mute underline decoration-edge underline-offset-4">Les {others.length} autres comptes de test, et leur mot de passe</summary>
-                        <p className="mt-1">Mot de passe commun : <strong className="select-all">{password}</strong></p>
+                        <p className="mt-1">Mot de passe commun : <strong className="select-all">{password}</strong></p>
                         <ul className="panel mt-2 divide-y divide-line overflow-hidden">{others.map((a) => <li key={a.id}><button type="button" onClick={() => enter(a.id)} className="block min-h-12 w-full px-4 py-2 text-left leading-tight hover:bg-up-wash"><strong className="block">{a.role}, {a.place}</strong><span className="block text-sm break-all text-mute">{a.name}, {a.email}</span></button></li>)}</ul>
                     </details>
                 </section>

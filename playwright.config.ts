@@ -11,9 +11,10 @@ export default defineConfig({
     outputDir: `test-results/${slot}`,
     // Une seule base partagée : les scénarios passent l'un après l'autre.
     workers: 1,
-    timeout: 60_000,
+    timeout: process.env.CI ? 150_000 : 60_000,
     expect: { timeout: 8_000 },
     reporter: 'list',
-    use: { baseURL: `http://localhost:${port}`, locale: 'fr-FR', timezoneId: 'Africa/Kinshasa', viewport: { width: 1440, height: 900 }, trace: 'retain-on-failure' },
-    webServer: { command: 'node scripts/e2e-server.mjs', url: `http://localhost:${port}/up`, env, timeout: 60_000, reuseExistingServer: true },
+    // NAVIGATEUR=firefox ou webkit (le moteur de Safari) : utilisé par GitHub Actions.
+    use: { browserName: (process.env.NAVIGATEUR ?? 'chromium') as 'chromium' | 'firefox' | 'webkit', baseURL: `http://localhost:${port}`, locale: 'fr-FR', timezoneId: 'Africa/Kinshasa', viewport: { width: 1440, height: 900 }, trace: 'retain-on-failure' },
+    webServer: { command: 'node scripts/e2e-server.mjs', url: `http://localhost:${port}/up`, env, timeout: 120_000, reuseExistingServer: true },
 });

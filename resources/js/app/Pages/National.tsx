@@ -3,8 +3,9 @@ import { plural } from '@/shared/text';
 import { Logo } from '@/shared/Machine';
 import { Head, router } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
-import type { Option, Sister, Snapshot } from '../types';
+import type { Option, Sister, Snapshot, Trends } from '../types';
 import { Feed, Figures, HospitalList, MaxAlert, summary, useTick } from '../ui/Board';
+import { TrendCharts } from '../ui/Chart';
 import { applyFilters, Definition, usePageProps } from '../ui/kit';
 import { MapView } from '../ui/MapView';
 import { Select } from '../ui/Select';
@@ -29,7 +30,7 @@ function Zones({ s, kinshasa, onChange }: { s: Snapshot; kinshasa: boolean; onCh
     );
 }
 
-export default function National({ initial, filters, definitions, provinces, types }: { initial: Snapshot; filters: F; definitions: Record<string, string>; provinces: Option[]; types: Option[] }) {
+export default function National({ initial, filters, definitions, provinces, types, trends }: { trends: Trends; initial: Snapshot; filters: F; definitions: Record<string, string>; provinces: Option[]; types: Option[] }) {
     const { reverb } = usePageProps();
     const kinshasa = filters.province === 'CD-KN';
     const query = new URLSearchParams(Object.entries(filters).filter((e): e is [string, string] => !!e[1])).toString();
@@ -55,7 +56,7 @@ export default function National({ initial, filters, definitions, provinces, typ
     // Les compteurs du menu suivent le direct, comme la carte.
     const latest = s.feed[0]?.id;
     const seen = useRef(latest);
-    useEffect(() => { if (seen.current !== latest) { seen.current = latest; router.reload({ only: ['counts', 'auth'] }); } }, [latest]);
+    useEffect(() => { if (seen.current !== latest) { seen.current = latest; router.reload({ only: ['counts', 'auth', 'trends'] }); } }, [latest]);
 
     const live = <span className={`inline-flex items-center gap-2 text-sm font-bold ${state === 'offline' ? 'text-down' : 'text-mute'}`} role="status"><span className={`h-2.5 w-2.5 rounded-full ${state === 'live' ? 'bg-up' : state === 'offline' ? 'bg-down' : 'bg-wait'}`} />{LIVE_LABEL[state]}</span>;
     const link = linkOf(s, selected);
@@ -81,7 +82,7 @@ export default function National({ initial, filters, definitions, provinces, typ
                 <Select className="min-w-44 flex-1 sm:flex-none" label="Type de machine" value={filters.type ?? ''} onChange={(type) => set({ type })} options={[{ value: '', label: 'Tous les types' }, ...types]} />
                 <Select className="min-w-44 flex-1 sm:flex-none" label="État" value={filters.state ?? ''} onChange={(st) => set({ state: st })} options={[{ value: '', label: 'Tous les états' }, { value: 'vital', label: 'Panne vitale' }, { value: 'down', label: 'Avec une panne' }, { value: 'ok', label: 'Tout est debout' }, { value: 'stale', label: 'Donnée ancienne' }]} />
             </div>
-            {s.elsewhere > 0 && <p role="status" className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-down-wash py-1.5 pr-1.5 pl-4 font-bold text-down">Hors de cette vue : {plural(s.elsewhere, 'hôpital a perdu sa dernière machine vitale', 'hôpitaux ont perdu leur dernière machine vitale')}.<button type="button" className="btn btn-plain" onClick={() => set({ province: 'tout' })}>Voir tout le pays</button></p>}
+            {s.elsewhere > 0 && <p role="status" className="mb-5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-down-wash py-1.5 pr-1.5 pl-4 font-bold text-down">Hors de cette vue : {plural(s.elsewhere, 'hôpital a perdu sa dernière machine vitale', 'hôpitaux ont perdu leur dernière machine vitale')}.<button type="button" className="btn btn-plain" onClick={() => set({ province: 'tout' })}>Voir tout le pays</button></p>}
             <Figures s={s} definitions={definitions} />
             <div className="mt-5 grid gap-5 xl:grid-cols-[1fr_22rem]">
                 <div id="carte" className="panel overflow-hidden"><MapView hospitals={s.hospitals} selected={selected} onSelect={setSelected} link={link} province={filters.province} className="h-[clamp(24rem,70vh,46rem)]" /></div>
@@ -91,6 +92,7 @@ export default function National({ initial, filters, definitions, provinces, typ
                 <section className={`panel flex flex-col overflow-hidden ${max.length ? 'xl:max-h-80' : 'xl:max-h-[clamp(24rem,70vh,46rem)]'}`}><h2 className="border-b border-line px-4 py-3 text-lg">Derniers événements</h2><div className="overflow-y-auto" tabIndex={0} role="region" aria-label="Flux des événements"><Feed s={s} limit={30} /></div></section>
                 </div>
             </div>
+            <section aria-labelledby="tendances" className="mt-8"><h2 id="tendances" className="mb-3 text-xl">Avec le temps</h2><TrendCharts t={trends} /></section>
             <section className="mt-8"><h2 className="mb-3 flex text-xl">{summary(s.hospitals.length)}<Definition label="Disponibilité" text={definitions.availability ?? ''} /></h2><div className="panel overflow-hidden">{s.hospitals.length ? <HospitalList hospitals={s.hospitals} selected={selected} onSelect={setSelected} /> : <p className="p-6 text-mute">Aucun hôpital ne correspond à ces filtres.</p>}</div></section>
         </Shell>
     );

@@ -13,6 +13,7 @@ use App\Models\Machine;
 use App\Services\JournalWriter;
 use App\Services\NationalSnapshot;
 use App\Services\Statistics;
+use App\Services\Trends;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -21,7 +22,7 @@ use Inertia\Response;
 
 class HospitalController
 {
-    public function __construct(private readonly Statistics $statistics) {}
+    public function __construct(private readonly Statistics $statistics, private readonly Trends $trends) {}
 
     /** Accueil du responsable : ce qui attend une décision. */
     public function mine(Request $request): Response
@@ -49,6 +50,7 @@ class HospitalController
                 'recovery' => $this->statistics->medianRecovery(now()->subDays(90), now(), [$hospital->id]),
             ],
             'definitions' => Statistics::DEFINITIONS,
+            'trends' => $this->trends->build([$hospital->id]),
             'machines' => $hospital->machines()->where('status', '!=', MachineStatus::Retired)->orderBy('type')->orderBy('name')->get()
                 ->map(fn (Machine $m) => ['id' => $m->id, 'name' => $m->name, 'type' => $m->type->value, 'status' => $m->status->value, 'service' => $m->service]),
             'incidents' => $incidents->map(IncidentController::row(...)),

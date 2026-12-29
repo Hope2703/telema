@@ -63,7 +63,14 @@ export async function enqueue(kind: OutboxItem['kind'], title: string, fields: R
     if (photo) item.photo = await photo.arrayBuffer();
     await save(item);
     void flush();
+    wakeLater();
     return item.uuid;
+}
+
+/** Demande au navigateur de réveiller le service worker au retour du réseau, même page fermée. Absent sur iPhone et Firefox. */
+function wakeLater() {
+    if (forcedOffline) return;
+    void navigator.serviceWorker?.ready.then((r) => (r as unknown as { sync?: { register(tag: string): Promise<void> } }).sync?.register('telema-envoi')).catch(() => {});
 }
 
 /** crypto.randomUUID n'existe pas sur une page http:// ouverte depuis un téléphone (réseau local). */

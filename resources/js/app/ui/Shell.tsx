@@ -154,7 +154,7 @@ function Account() {
                     <p className="border-b border-line px-3 pt-1 pb-3 leading-snug"><strong className="block">{auth.name}</strong><span className="block text-sm break-all text-mute">{auth.email}</span><span className="block text-sm text-mute">{auth.roleLabel}{auth.hospital && `, ${auth.hospital.name}`}</span></p>
                     <ul className="pt-2">
                         <li><Link href="/profil" className={row}><NavIcon name="user" />Mon profil</Link></li>
-                        <li><Link href="/guide" className={row}><NavIcon name="help" />Qui fait quoi : le guide</Link></li>
+                        <li><Link href="/guide" className={row}><NavIcon name="help" />Qui fait quoi : le guide</Link></li>
                         <li><Link href="/" className={row}><NavIcon name="site" />Retour au site</Link></li>
                         <li className="mt-1 border-t border-line pt-1"><button type="button" className={row} onClick={() => void logout(auth.role)}><NavIcon name="logout" />Se déconnecter</button></li>
                     </ul>

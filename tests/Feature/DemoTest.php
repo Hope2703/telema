@@ -9,6 +9,7 @@ use App\Services\BusinessRuleException;
 use App\Services\DemoWorld;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 test('le jeu de données est complet et toujours identique', function () {
     Storage::fake('local');
@@ -26,21 +27,22 @@ test('le jeu de données est complet et toujours identique', function () {
 
     Storage::disk('local')->put('photos/visiteur.jpg', 'x');
     $this->postJson('/public/reports', reportBody(Machine::first(), ['comment' => 'Texte de visiteur']))->assertCreated();
-    $this->postJson('/demo/reinitialiser')->assertOk();
+    $this->actingAs(User::where('email', DemoWorld::ADMIN)->firstOrFail())->postJson('/demo/reinitialiser')->assertOk();
     expect($print())->toBe($first)->and(Report::whereNotNull('comment')->count())->toBe(0);
     Storage::disk('local')->assertMissing('photos/visiteur.jpg');
 });
 
 test('l\'histoire se joue par les vrais services, du signalement à la remise en service', function () {
     app(DemoWorld::class)->reset();
+    $me = (string) Str::uuid();
     $m = Machine::orderBy('id')->first();
-    $this->postJson('/demo/etape', ['step' => 'assign'])->assertStatus(409);
+    $this->postJson('/demo/etape', ['step' => 'assign', 'player' => $me])->assertStatus(409);
     $this->postJson('/public/reports', reportBody($m));
     $this->getJson('/demo/donnees')->assertOk()->assertJsonPath('alerts.0.type', 'last_standing')->assertJsonPath('alerts.0.facts.sisters.0.hospital', 'Hôpital Démo Lisanga');
     foreach (['assign' => 'assigned', 'start' => 'in_progress', 'repair' => 'repaired'] as $step => $status) {
-        $this->postJson('/demo/etape', ['step' => $step])->assertOk()->assertJsonPath('star.incident', $status)->assertJsonPath('star.status', 'down');
+        $this->postJson('/demo/etape', ['step' => $step, 'player' => $me])->assertOk()->assertJsonPath('star.incident', $status)->assertJsonPath('star.status', 'down');
     }
-    $this->postJson('/demo/etape', ['step' => 'verify'])->assertJsonPath('star.status', 'in_service')->assertJsonPath('alerts', []);
+    $this->postJson('/demo/etape', ['step' => 'verify', 'player' => $me])->assertJsonPath('star.status', 'in_service')->assertJsonPath('alerts', []);
 });
 
 test('scénario 10 : avec DEMO_MODE=false, la réinitialisation est impossible par tous les chemins', function () {
@@ -52,11 +54,13 @@ test('scénario 10 : avec DEMO_MODE=false, la réinitialisation est impossible p
     foreach (['/demo', '/demo/donnees'] as $url) {
         $this->get($url)->assertNotFound();
     }
-    $this->postJson('/demo/reinitialiser')->assertNotFound();
+    $this->postJson('/demo/reinitialiser')->assertUnauthorized();
     $this->postJson('/demo/etape', ['step' => 'prepare'])->assertNotFound();
     $this->postJson('/connexion/demo', ['id' => 1])->assertNotFound();
     $this->artisan('telema:demo-reset')->assertFailed();
     expect(fn () => app(DemoWorld::class)->reset())->toThrow(BusinessRuleException::class)->and($m->refresh()->name)->toBe('Témoin');
+
+    $this->actingAs(user('admin'))->postJson('/demo/reinitialiser')->assertNotFound();
 
     $event = collect(app(Schedule::class)->events())->first(fn ($e) => str_contains((string) $e->command, 'demo-reset'));
     expect($event->filtersPass(app()))->toBeFalse();

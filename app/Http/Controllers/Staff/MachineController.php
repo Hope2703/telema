@@ -16,6 +16,7 @@ use App\Services\MachineRegistry;
 use App\Services\MachineStates;
 use App\Services\NationalSnapshot;
 use App\Services\Statistics;
+use App\Services\Trends;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -74,7 +75,7 @@ class MachineController
         return redirect('/machines/'.$machine->id)->with('ok', 'Machine ajoutée. Imprimez son étiquette pour qu\'on puisse la signaler.');
     }
 
-    public function show(Request $request, Machine $machine, Statistics $statistics): Response
+    public function show(Request $request, Machine $machine, Statistics $statistics, Trends $trends): Response
     {
         Gate::authorize('view', $machine);
         $machine->load('hospital');
@@ -91,6 +92,7 @@ class MachineController
             'open' => $open ? IncidentController::row($open) : null,
             'availability' => $statistics->availabilityOfMachine($machine->id, now()->subDays(180), now()),
             'incidents' => $machine->incidents()->count(),
+            'lifeline' => $trends->lifeline($machine->id),
             'life' => Journal::query()->where('machine_id', $machine->id)->with('incident:id,ref')->latest('happened_at')->latest('id')->limit(200)->get()->map(fn (Journal $j) => JournalText::line($j)),
         ]);
     }

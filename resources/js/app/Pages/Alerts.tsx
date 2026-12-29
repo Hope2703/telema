@@ -15,11 +15,11 @@ export default function Alerts({ alerts, show, settings: s }: { alerts: AlertT[]
                 <aside><h2 className="mb-3 text-xl">Les règles</h2>
                     <dl className="space-y-3 text-[0.95rem]">
                         <div><dt className="font-bold">Dernière debout</dt><dd>Une panne met à zéro un type vital dans l'hôpital.</dd></div>
-                        <div><dt className="font-bold">Sans réponse</dt><dd>Panne vitale restée « signalée » {s.escalation_manager_minutes} minutes : le responsable. {s.escalation_agency_minutes} minutes : l'agence.</dd></div>
+                        <div><dt className="font-bold">Sans réponse</dt><dd>Panne vitale restée « signalée » {s.escalation_manager_minutes} minutes : le responsable. {s.escalation_agency_minutes} minutes : l'agence.</dd></div>
                         <div><dt className="font-bold">Panne à répétition</dt><dd>{s.recurrence_count} pannes en {s.recurrence_days} jours.</dd></div>
                         <div><dt className="font-bold">Pièce jumelle</dt><dd>Une machine du même modèle est réformée.</dd></div>
                     </dl>
-                    <p className="mt-4 text-[0.95rem] text-mute">Aucune intelligence artificielle : chaque alerte montre ses chiffres.</p>
+                    <p className="mt-4 text-[0.95rem] text-mute">Aucune intelligence artificielle : chaque alerte montre ses chiffres.</p>
                 </aside>
             </div>
         </Shell>

@@ -125,13 +125,13 @@ export function Timeline({ lines }: { lines: Line[] }) {
 export function Why({ alert }: { alert: AlertT }) {
     const f = alert.facts as { type?: string; total?: number; standing?: number; minutes?: number; received_at?: string; count?: number; limit?: number; days?: number; model?: string; twins?: { name: string; hospital: string; retired_on: string | null }[] };
     const body = {
-        last_standing: <>Règle : l'alerte part quand une panne fait tomber à zéro le nombre de machines debout d'un type vital. Ici, type « {f.type} » : <strong>{f.standing} debout sur {f.total}</strong> dans cet hôpital.</>,
-        escalation_manager: <>Règle : une panne vitale restée « signalée » plus de {f.minutes} minutes prévient le responsable. Reçue le {f.received_at && dateTime(f.received_at)}, sans confirmation ni rejet.</>,
-        escalation_agency: <>Règle : une panne vitale restée « signalée » plus de {f.minutes} minutes prévient l'agence. Reçue le {f.received_at && dateTime(f.received_at)}, sans confirmation ni rejet.</>,
-        recurrent: <>Règle : {f.limit} pannes en {f.days} jours placent la machine « à surveiller ». Ici : <strong>{f.count} pannes</strong>, rejets exclus.</>,
-        twin_part: <>Règle : même marque, même modèle, et réformée. Modèle {f.model} : {f.twins?.map((t) => `${t.name} (${t.hospital})`).join(', ')}.</>,
+        last_standing: <>Règle : l'alerte part quand une panne fait tomber à zéro le nombre de machines debout d'un type vital. Ici, type « {f.type} » : <strong>{f.standing} debout sur {f.total}</strong> dans cet hôpital.</>,
+        escalation_manager: <>Règle : une panne vitale restée « signalée » plus de {f.minutes} minutes prévient le responsable. Reçue le {f.received_at && dateTime(f.received_at)}, sans confirmation ni rejet.</>,
+        escalation_agency: <>Règle : une panne vitale restée « signalée » plus de {f.minutes} minutes prévient l'agence. Reçue le {f.received_at && dateTime(f.received_at)}, sans confirmation ni rejet.</>,
+        recurrent: <>Règle : {f.limit} pannes en {f.days} jours placent la machine « à surveiller ». Ici : <strong>{f.count} pannes</strong>, rejets exclus.</>,
+        twin_part: <>Règle : même marque, même modèle, et réformée. Modèle {f.model} : {f.twins?.map((t) => `${t.name} (${t.hospital})`).join(', ')}.</>,
     }[alert.type];
-    return <details className="mt-1"><summary className="inline-flex min-h-10 items-center text-[0.95rem] underline decoration-edge underline-offset-4">Pourquoi cette alerte ?</summary><p className="enter rounded-lg bg-ground p-3 text-[0.95rem]">{body}</p></details>;
+    return <details className="mt-1"><summary className="inline-flex min-h-10 items-center text-[0.95rem] underline decoration-edge underline-offset-4">Pourquoi cette alerte ?</summary><p className="enter rounded-lg bg-ground p-3 text-[0.95rem]">{body}</p></details>;
 }
 
 export function Sisters({ list }: { list: Sister[] }) {

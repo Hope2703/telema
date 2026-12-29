@@ -24,3 +24,9 @@
 | 20 | Contours des 24 communes : OpenStreetMap, licence ODbL, simplifiés à environ 25 m | geoBoundaries ne descend pas aux communes de Kinshasa. |
 | 21 | Site, connexion et application refaits en structure classique : barre de navigation, deux colonnes, menu latéral, fil d'Ariane | Retour du porteur du projet : on ne savait ni où l'on était, ni comment revenir, ni qui fait quoi. |
 | 22 | Un guide par rôle s'ouvre à la première connexion et reste accessible en haut de page | Chacun doit savoir quel est son geste. Sur un compte de test, il revient à chaque connexion : plusieurs visiteurs le partagent. |
+| 23 | En ligne, la démonstration ferme l'administrateur de test, les photos et les e-mails (`showcase` dans `config/telema.php`) | N'importe qui peut entrer comme « agence ». Un inconnu ne doit ni écrire à des gens, ni publier une image, ni fermer la porte aux suivants. |
+| 24 | Remise à zéro réservée à l'administrateur ; l'histoire guidée n'efface que si la couveuse a bougé, et se joue une à la fois | Avant, chaque visiteur effaçait le travail des autres. |
+| 25 | Le suivi public dit « Assignée à un technicien », sans nom | Le nom apparaissait à qui avait le numéro de suivi. |
+| 26 | Graphiques en SVG écrits ici, sans bibliothèque | Trois formes suffisent. Moins de poids, et un tableau de chiffres sous chacun. Rouge et bleu vérifiés pour les daltoniens. |
+| 27 | Texte en Figtree au lieu d'Atkinson | Les zéros barrés d'Atkinson gênaient la lecture des chiffres. |
+| 28 | L'envoi page fermée ne concerne que les signalements | Une action de technicien demande sa session ; on ne la rejoue pas dans son dos. |

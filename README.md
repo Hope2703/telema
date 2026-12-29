@@ -8,6 +8,10 @@ machines sont debout.
 
 ![Vue nationale](docs/captures/national.png)
 
+**Pour comprendre le projet : [docs/PROJET.md](docs/PROJET.md)** (aussi en [PDF](docs/Telema-projet.pdf)) : le problème, à qui cela sert, les technologies.
+
+![Les graphiques de l'agence](docs/captures/graphiques.png)
+
 ## Lancer sur son ordinateur
 
 Il faut PHP 8.4, Composer, Node 22 ou plus et PostgreSQL 15 ou plus. Pas de Docker.
@@ -60,7 +64,8 @@ Si PHP répond « could not find driver », l'extension PostgreSQL n'est pas act
 ## Obtenir un compte
 
 On ne s'inscrit pas seul : un compte ouvre les données d'un hôpital. La personne remplit « Demander un compte » sur le site.
-L'agence ou l'administrateur accepte dans « Comptes ». Un e-mail part avec un lien pour choisir son mot de passe.
+L'agence est prévenue par e-mail et répond dans « Comptes ». Si elle accepte, un e-mail part avec un lien pour choisir son
+mot de passe. Si elle refuse, la personne le sait aussi, avec la raison.
 À la première connexion, un guide explique le rôle de chacun.
 
 ## Kinshasa, puis le pays
@@ -68,6 +73,10 @@ L'agence ou l'administrateur accepte dans « Comptes ». Un e-mail part avec un 
 La vue nationale s'ouvre sur Kinshasa, commune par commune : six hôpitaux fictifs dans six communes. « Tout le pays » montre
 les 26 provinces. Pour étendre, l'administrateur ajoute un hôpital dans « Hôpitaux », puis on ouvre le compte de son
 responsable et on imprime les étiquettes. Rien à changer dans le code.
+
+## Mettre en ligne
+
+Lisez d'abord [SECURITE.md](SECURITE.md), puis lancez `php artisan telema:verifier` : chaque réglage dangereux est nommé.
 
 ## Vérifier
 
@@ -80,8 +89,13 @@ npx playwright install chromium  une seule fois
 npm run e2e                      parcours complets, accessibilité, quatre tailles d'écran
 ```
 
+GitHub relance tout à chaque envoi (`.github/workflows/tests.yml`), avec Chromium, Firefox et le moteur de Safari, et passe
+les exports au validateur FHIR officiel de HL7.
+
 ## Lire ensuite
 
+- [docs/PROJET.md](docs/PROJET.md) : le projet, son utilité, ses technologies
+- [SECURITE.md](SECURITE.md) : ce qui est public, ce qui est protégé, comment mettre en ligne
 - [DEMO.md](DEMO.md) : présenter le projet en 90 secondes
 - [COMPRENDRE.md](COMPRENDRE.md) : comment ça marche, expliqué simplement
 - [ARCHITECTURE.md](ARCHITECTURE.md) : organisation du code et rôle de chaque dépendance

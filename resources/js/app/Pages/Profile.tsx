@@ -29,7 +29,7 @@ export default function Profile({ profile: p }: { profile: P }) {
                     <button className="btn btn-main" disabled={f.processing}>Enregistrer</button>
                     <p className="text-sm text-mute">L'e-mail, le rôle et l'hôpital sont changés par l'agence nationale ou l'administrateur.</p>
                 </form>
-                <section aria-labelledby="warn"><h2 id="warn" className="mb-2 text-xl">Me prévenir</h2><p className="text-mute">Les notifications arrivent toujours dans Telema. Vous pouvez aussi les recevoir :</p><Check label="Par e-mail" checked={p.notify_email} onChange={(v) => save({ notify_email: v })} /><Check label="Par SMS, pour l'urgent" checked={p.notify_sms} onChange={(v) => save({ notify_sms: v })} /></section>
+                <section aria-labelledby="warn"><h2 id="warn" className="mb-2 text-xl">Me prévenir</h2><p className="text-mute">Les notifications arrivent toujours dans Telema. Vous pouvez aussi les recevoir :</p><Check label="Par e-mail" checked={p.notify_email} onChange={(v) => save({ notify_email: v })} /><Check label="Par SMS, pour l'urgent" checked={p.notify_sms} onChange={(v) => save({ notify_sms: v })} /></section>
                 <section aria-labelledby="pass"><h2 id="pass" className="mb-4 text-xl">Mot de passe</h2>
                     {p.demo ? <p className="rounded-xl bg-info-wash p-4">Ce compte de test est partagé entre les visiteurs. Son mot de passe ne se change pas.</p> : (
                         <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); k.put('/profil/mot-de-passe', { preserveScroll: true, onSuccess: () => k.reset() }); }}>

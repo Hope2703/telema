@@ -42,6 +42,23 @@ class MonthlyReport
         ];
     }
 
+    /**
+     * Les six derniers mois, le mois choisi en dernier.
+     *
+     * @return list<array{month: string, opened: int, closed: int}>
+     */
+    public function history(Carbon $month, User $user): array
+    {
+        $count = fn (string $column, Carbon $from, Carbon $to) => Incident::query()->visibleTo($user)->where('status', '!=', IncidentStatus::Rejected)->whereBetween($column, [$from, $to])->count();
+
+        return array_map(function (int $back) use ($month, $count) {
+            $m = $month->copy()->startOfMonth()->subMonths($back);
+            [$from, $to] = $this->bounds($m);
+
+            return ['month' => $m->format('Y-m'), 'opened' => $count('first_reported_at', $from, $to), 'closed' => $count('verified_at', $from, $to)];
+        }, range(5, 0));
+    }
+
     public function csv(Carbon $month, User $user): string
     {
         [$from, $to] = $this->bounds($month);

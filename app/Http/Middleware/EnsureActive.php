@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -12,7 +13,7 @@ class EnsureActive
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if ($request->user() && (! $request->user()->is_active || ($request->user()->isDemo() && ! config('telema.demo_mode')))) {
+        if ($request->user() && (! $request->user()->is_active || User::demoIsClosed($request->user()->email))) {
             if ($request->hasSession()) {
                 Auth::guard('web')->logout();
                 $request->session()->invalidate();

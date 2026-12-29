@@ -69,7 +69,8 @@ class PublicController
             'locale' => ['nullable', 'in:fr,ln'],
             'happened_at' => ['nullable', 'date'],
             'client_now' => ['nullable', 'date'],
-            'photo' => ['nullable', 'file', 'max:'.config('telema.photo.max_kb'), 'mimetypes:image/jpeg,image/png,image/webp'],
+            // En ligne, un inconnu ne peut pas publier d'image que d'autres visiteurs verraient.
+            'photo' => [config('telema.showcase') ? 'prohibited' : 'nullable', 'file', 'max:'.config('telema.photo.max_kb'), 'mimetypes:image/jpeg,image/png,image/webp'],
         ]);
         $machine = ($data['token'] ?? null)
             ? Machine::query()->where('token', $data['token'])->firstOrFail()
@@ -134,6 +135,7 @@ class PublicController
             'retired' => $machine->status === MachineStatus::Retired,
             'symptoms' => array_map(fn (Symptom $s) => $s->value, $machine->type->symptoms()),
             'open' => $open ? ['since' => $open->first_reported_at->toIso8601String(), 'reports' => $open->getAttribute('reports_count')] : null,
+            'photos' => ! config('telema.showcase'),
             'emergency' => Settings::get('emergency_phone') ?: null,
         ];
     }

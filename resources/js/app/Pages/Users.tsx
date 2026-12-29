@@ -14,12 +14,21 @@ type Ask = { id: number; name: string; email: string; phone: string | null; hosp
 function Request({ r, hospitals }: { r: Ask; hospitals: { id: number; name: string }[] }) {
     const [hospital, setHospital] = useState(r.hospital_id?.toString() ?? '');
     const [busy, setBusy] = useState(false);
-    const answer = (verb: 'accepter' | 'refuser') => router.post(`/demandes/${r.id}/${verb}`, verb === 'accepter' ? { hospital_id: hospital } : {}, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) });
+    const [refusing, setRefusing] = useState(false);
+    const [reason, setReason] = useState('');
+    const answer = (verb: 'accepter' | 'refuser') => router.post(`/demandes/${r.id}/${verb}`, verb === 'accepter' ? { hospital_id: hospital } : { reason }, { preserveScroll: true, onStart: () => setBusy(true), onFinish: () => setBusy(false) });
     return (
         <li className="grid gap-x-6 gap-y-3 p-4 md:grid-cols-[1fr_15rem_auto] md:items-end">
-            <div className="min-w-0 leading-snug md:self-center"><strong>{r.name}</strong>, {r.roleLabel.toLowerCase()}<span className="block text-[0.95rem] break-all text-mute">{r.email}{r.phone && ` · ${r.phone}`} · {ago(r.at)}</span>{!r.hospital_id && <span className="block">Hôpital écrit par la personne : <strong>{r.hospital}</strong></span>}{r.message && <span className="block">« {r.message} »</span>}</div>
+            <div className="min-w-0 leading-snug md:self-center"><strong>{r.name}</strong>, {r.roleLabel.toLowerCase()}<span className="block text-[0.95rem] break-all text-mute">{r.email}{r.phone && ` · ${r.phone}`} · {ago(r.at)}</span>{!r.hospital_id && <span className="block">Hôpital écrit par la personne : <strong>{r.hospital}</strong></span>}{r.message && <span className="block">« {r.message} »</span>}</div>
             <Select label={`Hôpital de ${r.name}`} value={hospital} placeholder="Choisir l'hôpital" options={hospitals.map((h) => ({ value: String(h.id), label: h.name }))} onChange={setHospital} />
-            <div className="flex gap-2"><button type="button" className="btn btn-main" disabled={!hospital || busy} onClick={() => answer('accepter')} aria-label={`Accepter ${r.name}`}>Accepter</button><button type="button" className="btn btn-plain" disabled={busy} onClick={() => answer('refuser')} aria-label={`Refuser ${r.name}`}>Refuser</button></div>
+            <div className="flex gap-2"><button type="button" className="btn btn-main" disabled={!hospital || busy} onClick={() => answer('accepter')} aria-label={`Accepter ${r.name}`}>Accepter</button><button type="button" className="btn btn-plain" disabled={busy} onClick={() => setRefusing(true)} aria-label={`Refuser ${r.name}`}>Refuser</button></div>
+            <Dialog open={refusing} onClose={() => setRefusing(false)} title={`Refuser la demande de ${r.name} ?`}>
+                <form onSubmit={(e) => { e.preventDefault(); setRefusing(false); answer('refuser'); }}>
+                    <p className="mb-4">La personne reçoit un e-mail. Une raison courte l'aide à corriger sa demande.</p>
+                    <Input label="Raison" maxLength={250} value={reason} onChange={(e) => setReason(e.target.value)} />
+                    <button className="btn btn-danger mt-5 w-full">Refuser et prévenir</button>
+                </form>
+            </Dialog>
         </li>
     );
 }

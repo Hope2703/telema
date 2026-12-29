@@ -14,7 +14,7 @@ function Upload() {
     const [over, setOver] = useState(false);
     return (
         <div className="max-w-2xl">
-            <ol className="mb-6 space-y-1"><li>1. <a className="link font-bold" href="/importer/modele">Téléchargez le modèle CSV</a>, il s'ouvre dans Excel.</li><li>2. Remplacez les deux lignes d'exemple par vos machines.</li><li>3. Envoyez le fichier : rien n'est ajouté avant votre validation.</li></ol>
+            <ol className="mb-6 space-y-1"><li>1. <a className="link font-bold" href="/importer/modele">Téléchargez le modèle CSV</a>, il s'ouvre dans Excel.</li><li>2. Remplacez les deux lignes d'exemple par vos machines.</li><li>3. Envoyez le fichier : rien n'est ajouté avant votre validation.</li></ol>
             <form onSubmit={(e) => { e.preventDefault(); f.post('/importer'); }}>
                 <label onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); f.setData('file', e.dataTransfer.files[0] ?? null); }}
                     className={`flex min-h-40 flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed p-6 text-center transition-colors duration-150 focus-within:outline-3 focus-within:outline-info ${over ? 'border-up bg-up-wash' : 'border-edge bg-panel hover:border-ink'}`}>

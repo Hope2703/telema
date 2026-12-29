@@ -38,9 +38,9 @@ export function FirstVisit() {
         <Dialog open={open} onClose={close} title={at === 0 ? `Bienvenue, ${auth.name.split(' ')[0]}` : at === 1 ? 'Qui fait quoi' : step!.title}>
             <div className="flex min-h-72 flex-col" aria-live="polite">
                 <div key={at} className="enter flex-1">
-                    {at === 0 && <><p className="font-bold text-up">{auth.roleLabel}{auth.hospital && `, ${auth.hospital.name}`}</p><p className="mt-2 text-lg">{g.mission}</p><p className="mt-4 text-mute">Ce guide prend une minute. Vous le retrouverez en haut de chaque page, bouton « Guide ».</p></>}
+                    {at === 0 && <><p className="font-bold text-up">{auth.roleLabel}{auth.hospital && `, ${auth.hospital.name}`}</p><p className="mt-2 text-lg">{g.mission}</p><p className="mt-4 text-mute">Ce guide prend une minute. Vous le retrouverez en haut de chaque page, bouton « Guide ».</p></>}
                     {at === 1 && <Chain me={auth.role} />}
-                    {step && <><p className="text-lg">{step.text}</p><Link href={step.href} onClick={close} className="btn btn-plain mt-5">Ouvrir : {step.link}</Link></>}
+                    {step && <><p className="text-lg">{step.text}</p><Link href={step.href} onClick={close} className="btn btn-plain mt-5">Ouvrir : {step.link}</Link></>}
                 </div>
                 <div className="mt-6 flex items-center justify-between gap-3">
                     <p className="text-sm text-mute">{at + 1} sur {last + 1}</p>

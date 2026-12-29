@@ -64,7 +64,7 @@ marche dans une *extension*, le mécanisme prévu par FHIR pour ajouter une info
 ## Quinze questions probables
 
 **1. Pourquoi deux applications React ?**
-Inertia demande chaque page au serveur : impossible sans réseau. Le terrain a donc sa petite application, 83 Ko de JavaScript
+Inertia demande chaque page au serveur : impossible sans réseau. Le terrain a donc sa petite application, 84 Ko de JavaScript
 compressé. Le reste utilise Inertia, plus simple à écrire.
 
 **2. Pourquoi l'UUID est-il créé par le téléphone et pas par le serveur ?**
@@ -111,5 +111,5 @@ La route, la commande et le service vérifient chacun `DEMO_MODE`. Et le service
 démonstration.
 
 **15. Que feriez-vous ensuite ?**
-Essai sur de vrais téléphones d'entrée de gamme, relecture du lingala, validateur FHIR officiel, sauvegardes testées, puis un
-essai dans un seul hôpital.
+Essai sur de vrais téléphones d'entrée de gamme, relecture du lingala, audit de sécurité extérieur, puis un essai dans un
+seul hôpital.

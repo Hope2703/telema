@@ -7,6 +7,7 @@ use App\Sms\HttpSmsGateway;
 use App\Sms\LogSmsGateway;
 use App\Sms\SmsGateway;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\RateLimiter;
@@ -30,6 +31,15 @@ class AppServiceProvider extends ServiceProvider
         Password::defaults(fn () => Password::min(12));
         if (str_starts_with((string) config('app.url'), 'https://')) {
             URL::forceScheme('https');
+        }
+
+        // Derrière un serveur frontal, la vraie adresse du visiteur vient de ses en-têtes. On ne les croit que s'il est nommé.
+        if ($proxies = config('telema.trusted_proxies')) {
+            TrustProxies::at($proxies === '*' ? '*' : array_map(trim(...), explode(',', $proxies)));
+        }
+        // En ligne, n'importe qui peut entrer comme « agence » : Telema ne doit écrire à personne.
+        if (config('telema.showcase')) {
+            config(['mail.default' => 'array', 'telema.sms.driver' => 'log']);
         }
 
         // Large : tout un hôpital peut sortir par la même adresse. Une machine, elle, n'a pas besoin de 10 envois par minute.

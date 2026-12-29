@@ -2,7 +2,7 @@ import type { OutboxItem } from './outbox';
 
 export type FieldAction = 'accept' | 'start' | 'wait_part' | 'repair' | 'note' | 'part' | 'photo';
 export type Intervention = {
-    ref: string; machine_id: number; status: string; severity: 'down' | 'degraded'; symptom: string; mine: boolean; accepted: boolean; version: number; since: string; score: number; reason: string;
+    ref: string; machine_id: number; status: string; severity: 'down' | 'degraded'; symptom: string; mine: boolean; accepted: boolean; can_photo?: boolean; version: number; since: string; score: number; reason: string;
     comments: string[]; photos: string[]; reports: number; parts: { name: string; quantity: number }[]; alerts: { type: string; label: string; message: string; facts: Record<string, unknown> }[];
 };
 
@@ -18,7 +18,7 @@ export function withPending(incident: Intervention, outbox: OutboxItem[], fetche
         if (a === 'accept') next = { ...next, status: 'assigned', mine: true, accepted: true };
         if (a === 'start') next = { ...next, status: 'in_progress', accepted: true };
         if (a === 'wait_part') next = { ...next, status: 'waiting_part' };
-        if (a === 'repair') next = { ...next, status: 'repaired', score: 0, reason: 'Réparée : le responsable doit vérifier' };
+        if (a === 'repair') next = { ...next, status: 'repaired', score: 0, reason: 'Réparée : le responsable doit vérifier' };
         if (a === 'part') next = { ...next, parts: [...next.parts, { name: item.fields.part_name ?? '', quantity: Number(item.fields.part_quantity ?? 1) }] };
     }
     return next;

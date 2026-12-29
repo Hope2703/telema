@@ -10,7 +10,7 @@ import { PublicFrame } from './PublicFrame';
 
 export type Card = {
     token: string; code: string; name: string; type: MachineType; typeLabel: string; service: string; hospital: string; status: MachineStatus; retired: boolean;
-    symptoms: string[]; open: { since: string; reports: number } | null; emergency: string | null;
+    symptoms: string[]; open: { since: string; reports: number } | null; emergency: string | null; photos?: boolean;
 };
 type Severity = 'down' | 'degraded';
 
@@ -145,13 +145,13 @@ export function Report({ token, code }: { token?: string; code?: string }) {
                         <p className="mt-2 flex items-center gap-2 text-lg font-bold"><Icon name={symptom!} size={26} />{severity === 'down' ? t.down : t.degraded} · {t[`s_${symptom}` as keyof typeof t]}</p>
                         <button type="button" data-tap="send" onClick={submit} disabled={busy} className="btn btn-main mt-4 min-h-16 w-full text-xl">{t.send}</button>
                         <details className="mt-5 border-t border-line pt-1">
-                            <summary className="flex min-h-12 items-center font-bold underline decoration-edge underline-offset-4">{t.optional}</summary>
+                            <summary className="flex min-h-12 items-center font-bold underline decoration-edge underline-offset-4">{card?.photos === false ? t.comment : t.optional}</summary>
                             <p className="mt-1 mb-3 flex gap-2 rounded-lg bg-wait-wash p-3 text-[0.95rem] font-bold text-wait"><Icon name="warn" />{t.noPatient}</p>
                             {photo && <img src={photo.url} alt="" className="mb-3 max-h-52 rounded-lg" />}
-                            <div className="flex flex-wrap gap-2">
+                            {card?.photos !== false && <div className="flex flex-wrap gap-2">
                                 <label className="btn btn-plain focus-within:outline-3 focus-within:outline-info"><Icon name="camera" />{photo ? t.photoChange : t.photo}<input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => void pick(e.target.files?.[0])} /></label>
                                 {photo && <button type="button" className="btn btn-quiet" onClick={() => setPhoto(null)}>{t.photoRemove}</button>}
-                            </div>
+                            </div>}
                             {photoError && <p role="alert" className="mt-2 font-bold text-down">{t.photoError}</p>}
                             <label htmlFor="comment" className="mt-4 mb-1 block font-bold">{t.comment}</label>
                             <textarea id="comment" className="field" rows={3} maxLength={500} value={comment} onChange={(e) => setComment(e.target.value)} />

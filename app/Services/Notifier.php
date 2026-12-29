@@ -6,6 +6,7 @@ use App\Enums\AlertType;
 use App\Enums\IncidentStatus;
 use App\Enums\Role;
 use App\Enums\Severity;
+use App\Models\AccountRequest;
 use App\Models\Alert;
 use App\Models\Incident;
 use App\Models\User;
@@ -56,6 +57,16 @@ class Notifier
     {
         $this->send(collect([$user]), new TelemaNotification(
             'Maintenance préventive', "{$late} en retard, {$soon} à faire dans les 7 jours.", '/maintenance',
+        ));
+    }
+
+    /** Une demande de compte attend : l'agence est prévenue, ou l'administrateur s'il n'y a pas encore d'agence. */
+    public function accountRequested(AccountRequest $request): void
+    {
+        $who = $this->agency();
+        $who = $who->isNotEmpty() ? $who : User::query()->where('role', Role::Admin)->where('is_active', true)->get();
+        $this->send($who, new TelemaNotification(
+            "Demande de compte : {$request->name}", $request->role->label().', '.($request->hospital->name ?? $request->hospital_name).'.', '/comptes',
         ));
     }
 

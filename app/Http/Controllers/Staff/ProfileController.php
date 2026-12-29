@@ -24,6 +24,7 @@ class ProfileController
 
     public function update(Request $request): RedirectResponse
     {
+        abort_if(config('telema.showcase') && $request->user()->isDemo(), 403, 'Ce compte de test est partagé par tous les visiteurs : il ne se modifie pas ici.');
         $request->user()->update($request->validate([
             'name' => ['required', 'string', 'max:120'],
             'phone' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9 ]{6,}$/'],

@@ -43,6 +43,8 @@ class DemoWorld
 
     public const EMAIL_DOMAIN = '@demo.telema.test';
 
+    public const ADMIN = 'admin'.self::EMAIL_DOMAIN;
+
     // Marques inventées. Service et fréquence de maintenance par type.
     private const CATALOG = [
         'incubator' => ['Mwana', ['MW-200', 'MW-300'], 'Néonatologie', 90],

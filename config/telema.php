@@ -4,6 +4,15 @@ return [
     // Mode présentation. À false : /demo, comptes en un clic et réinitialisation n'existent plus.
     'demo_mode' => (bool) env('DEMO_MODE', false),
 
+    // Démonstration ouverte sur Internet : pas d'administrateur de test, pas de photo, aucun e-mail envoyé.
+    'showcase' => env('DEMO_MODE', false) && env('APP_ENV') === 'production',
+
+    // Serveur frontal autorisé à dire la vraie adresse du visiteur.
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
+    // Sauvegardes de la base : dossier, nombre gardé, programme.
+    'backup' => ['dir' => env('BACKUP_DIR') ?: storage_path('app/private/sauvegardes'), 'keep' => (int) env('BACKUP_KEEP', 14), 'pg_dump' => env('PG_DUMP') ?: 'pg_dump'],
+
     // Mot de passe commun des comptes de test. Il ne protège rien : ces comptes sont fermés dès que DEMO_MODE=false.
     'demo_password' => 'Telema-Demo-2026',
 

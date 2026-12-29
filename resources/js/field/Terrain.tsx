@@ -77,7 +77,7 @@ function Frame({ children, state, at, back, name, place }: { children: ReactNode
                     <Link to="/terrain/scanner" className="btn btn-plain px-3"><Icon name="scan" size={22} /><span className="max-[25rem]:sr-only">Scanner</span></Link>
                 </div>
             </header>
-            {menu && <div id="compte" className="enter panel mt-2 p-2">{name && <p className="border-b border-line px-3 pt-1 pb-2"><strong>{name}</strong><span className="block text-sm text-mute">Technicien{place && `, ${place}`}</span></p>}<ul>{[['/profil', 'Mon profil'], ['/guide', 'Qui fait quoi : le guide'], ['/', 'Retour au site']].map(([href, label]) => <li key={href}><a href={href} className="flex min-h-12 items-center rounded-lg px-3 hover:bg-ground">{label}</a></li>)}<li className="border-t border-line"><button type="button" className="flex min-h-12 w-full items-center px-3" onClick={() => void logout()}>Se déconnecter</button></li></ul></div>}
+            {menu && <div id="compte" className="enter panel mt-2 p-2">{name && <p className="border-b border-line px-3 pt-1 pb-2"><strong>{name}</strong><span className="block text-sm text-mute">Technicien{place && `, ${place}`}</span></p>}<ul>{[['/profil', 'Mon profil'], ['/guide', 'Qui fait quoi : le guide'], ['/', 'Retour au site']].map(([href, label]) => <li key={href}><a href={href} className="flex min-h-12 items-center rounded-lg px-3 hover:bg-ground">{label}</a></li>)}<li className="border-t border-line"><button type="button" className="flex min-h-12 w-full items-center px-3" onClick={() => void logout()}>Se déconnecter</button></li></ul></div>}
             <p className={`mt-2 flex items-center gap-1.5 text-sm ${state === 'offline' ? 'font-bold text-wait' : 'text-mute'}`} role="status">{state === 'offline' && <Icon name="off" size={18} />}{LIVE_LABEL[state]}{at && state !== 'live' && ` · lu ${ago(at)}`}</p>
             <main className="flex-1">{children}</main>
             <footer className="mt-10 border-t border-line pt-3 text-center text-sm text-mute">Démonstration non officielle, données fictives</footer>
@@ -174,9 +174,9 @@ function InterventionView({ i, m, pending }: { i: Intervention; m: FleetMachine;
                     {i.status === 'in_progress' && <button className="btn btn-plain" onClick={() => setForm('wait_part')}><Icon name="clock" size={20} />Attendre une pièce</button>}
                     <button className="btn btn-plain" onClick={() => setForm('part')}><Icon name="part" size={20} />Pièce utilisée</button>
                     <button className="btn btn-plain" onClick={() => setForm('note')}><Icon name="note" size={20} />Note</button>
-                    <label className="btn btn-plain focus-within:outline-3 focus-within:outline-info"><Icon name="camera" size={20} />Photo<input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => void photo(e.target.files?.[0])} /></label>
+                    {i.can_photo !== false && <label className="btn btn-plain focus-within:outline-3 focus-within:outline-info"><Icon name="camera" size={20} />Photo<input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => void photo(e.target.files?.[0])} /></label>}
                 </div>
-                <p className="mt-2 text-sm text-mute">Ne photographiez aucun patient. N'écrivez aucun nom de patient.</p>
+                <p className="mt-2 text-sm text-mute">{i.can_photo !== false && 'Ne photographiez aucun patient. '}N'écrivez aucun nom de patient.</p>
             </>}
             {error && <p role="alert" className="mt-2 font-bold text-down">{error}</p>}
             {form === 'wait_part' && <TextForm label="Quelle pièce attendez-vous ?" button="Mettre en attente" required onCancel={() => setForm(null)} onSend={(note) => void send('wait_part', { note })} />}
@@ -228,7 +228,7 @@ function History({ m }: { m: FleetMachine }) {
         <section className="mt-8">
             <h2 className="text-xl">Histoire de la machine</h2>
             <p className="text-[0.95rem] text-mute">{m.model}{m.serial && ` · série ${m.serial}`} · code {m.code}{m.next_maintenance && ` · maintenance le ${date(m.next_maintenance)}`}</p>
-            {m.watch && <p className="mt-2 font-bold text-wait">À surveiller : pannes à répétition</p>}
+            {m.watch && <p className="mt-2 font-bold text-wait">À surveiller : pannes à répétition</p>}
             <ol className="mt-3 border-l-2 border-line">
                 {lines.map((l) => <li key={l.id} className="relative pb-4 pl-5"><span className="absolute top-2 -left-[6px] h-2.5 w-2.5 rounded-full bg-edge" /><p>{l.text}</p>{l.detail && <p className="text-[0.95rem] text-mute">{l.detail}</p>}<p className="text-sm text-mute">{l.actor}, <time dateTime={l.at} title={dateTime(l.at)}>{ago(l.at)}</time></p></li>)}
             </ol>

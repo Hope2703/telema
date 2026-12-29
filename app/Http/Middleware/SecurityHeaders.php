@@ -40,8 +40,21 @@ class SecurityHeaders
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         $response->headers->set('Referrer-Policy', 'same-origin');
         $response->headers->set('Permissions-Policy', 'camera=(self), microphone=(), geolocation=()');
+        $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
+        $response->headers->remove('X-Powered-By');
+        if (! headers_sent()) {
+            header_remove('X-Powered-By');
+        }
         if ($request->isSecure()) {
             $response->headers->set('Strict-Transport-Security', 'max-age=31536000');
+        }
+        // Seules les pages de présentation ont leur place dans un moteur de recherche.
+        if (! $request->is('/', 'demo', 'build/*')) {
+            $response->headers->set('X-Robots-Tag', 'noindex');
+        }
+        // Une page de compte ne reste pas dans la mémoire du navigateur : après la déconnexion, « précédent » redemande au serveur.
+        if ($request->hasSession() && $request->user() && ! $request->is('photos/*')) {
+            $response->headers->set('Cache-Control', 'no-store, private');
         }
 
         return $response;

@@ -16,7 +16,7 @@ export default function ApiDocs({ spec }: { spec: Spec }) {
             {Object.entries(spec.paths).map(([path, { get }]) => (
                 <section key={path} className="mt-8 border-t border-line pt-5"><h2 className="text-xl">{get.summary}</h2><p className="mt-1 font-mono text-sm font-bold break-all text-info">GET /api{path}</p><p className="mt-1 text-mute">{get.description}</p>
                     {get.parameters && <dl className="mt-3 space-y-1.5">{get.parameters.map((p) => <div key={p.name}><dt className="inline font-mono text-sm font-bold">{p.name}</dt><dd className="inline"> : {p.description}. <span className="text-sm break-words text-mute">{type(p.schema)}</span></dd></div>)}</dl>}
-                    <p className="mt-3 text-sm text-mute">Réponses : {Object.entries(get.responses).map(([c, r]) => `${c} ${r.description.toLowerCase()}`).join(' · ')}</p>
+                    <p className="mt-3 text-sm text-mute">Réponses : {Object.entries(get.responses).map(([c, r]) => `${c} ${r.description.toLowerCase()}`).join(' · ')}</p>
                 </section>
             ))}
             <h2 className="mt-10 border-t border-line pt-5 text-xl">Champs</h2>

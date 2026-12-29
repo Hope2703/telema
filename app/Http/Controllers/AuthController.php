@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Role;
 use App\Models\Hospital;
 use App\Models\Machine;
 use App\Models\User;
 use App\Services\DemoWorld;
+use App\Services\Trends;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,12 +21,13 @@ use Symfony\Component\HttpFoundation\Response as HttpResponse;
 
 class AuthController
 {
-    public function home(): Response
+    public function home(Trends $trends): Response
     {
         $demo = (bool) config('telema.demo_mode');
 
         return Inertia::render('Home', [
             'demoToken' => $demo ? Machine::query()->where('type', 'incubator')->where('status', 'in_service')->orderBy('id')->value('token') : null,
+            'trends' => $demo ? $trends->build(null) : null,
             // La liste des hôpitaux n'est publique que dans la démonstration, où tout est fictif.
             'hospitals' => $demo ? Hospital::query()->orderBy('id')->get(['id', 'name', 'city', 'commune', 'province_code', 'lat', 'lng']) : [],
         ]);
@@ -39,6 +42,7 @@ class AuthController
     private function demoAccounts(): array
     {
         return User::query()->with('hospital')->where('email', 'like', '%'.DemoWorld::EMAIL_DOMAIN)->where('is_active', true)
+            ->when(config('telema.showcase'), fn ($q) => $q->where('role', '!=', Role::Admin))
             ->orderByRaw("array_position(array['admin','agency','manager','technician'], role::text)")->orderBy('hospital_id')->orderBy('id')->get()->map(fn (User $u) => [
                 'id' => $u->id, 'email' => $u->email, 'name' => $u->name, 'role' => $u->role->label(), 'roleKey' => $u->role->value, 'place' => $u->hospital->name ?? 'Tous les hôpitaux',
             ])->all();
@@ -48,7 +52,7 @@ class AuthController
     {
         $data = $request->validate(['email' => ['required', 'email'], 'password' => ['required', 'string']]);
         // Le mot de passe des comptes de test est public : hors démonstration, ils sont fermés.
-        $closed = ! config('telema.demo_mode') && str_ends_with(mb_strtolower($data['email']), DemoWorld::EMAIL_DOMAIN);
+        $closed = User::demoIsClosed(mb_strtolower($data['email']));
         if ($closed || ! Auth::attempt([...$data, 'is_active' => true], $request->boolean('remember'))) {
             throw ValidationException::withMessages(['email' => 'E-mail ou mot de passe incorrect.']);
         }
@@ -60,6 +64,7 @@ class AuthController
     public function demoLogin(Request $request): HttpResponse
     {
         $user = User::query()->where('email', 'like', '%'.DemoWorld::EMAIL_DOMAIN)->where('is_active', true)->findOrFail($request->integer('id'));
+        abort_if(User::demoIsClosed($user->email), 404);
         Auth::login($user);
 
         return $this->enter($request);
@@ -80,6 +85,8 @@ class AuthController
         Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+        // Le bouton « précédent » ne doit pas remontrer les pages du compte.
+        Inertia::clearHistory();
 
         return redirect('/');
     }

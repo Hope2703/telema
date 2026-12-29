@@ -23,6 +23,10 @@ export type HospitalPoint = {
     id: number; name: string; city: string; commune: string | null; province: string; lat: number; lng: number; standing: number; degraded: number; down: number; total: number; open: number; vital: number; state: 'vital' | 'down' | 'ok';
     icon: { type: MachineType; status: MachineStatus } | null; availability: number | null; updated_at: string | null; stale: boolean; machines: { id: number; type: MachineType; name: string; status: MachineStatus }[];
 };
+export type Trends = {
+    days: { date: string; standing: number; total: number }[]; weeks: { from: string; opened: number; closed: number }[];
+    types: { type: MachineType; label: string; down: number; total: number }[];
+};
 export type Zone = { hospitals: number; down: number };
 export type Snapshot = {
     figures: { standing: number; down: number; vital: number; recovery_hours: number | null; recovery_count: number }; hospitals: HospitalPoint[]; alerts: AlertT[];

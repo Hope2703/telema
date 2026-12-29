@@ -60,6 +60,13 @@ class User extends Authenticatable
         return str_ends_with($this->email, DemoWorld::EMAIL_DOMAIN);
     }
 
+    /** Le mot de passe des comptes de test est public. Ils sont fermés hors démonstration ; en ligne, l'administrateur l'est aussi. */
+    public static function demoIsClosed(string $email): bool
+    {
+        return str_ends_with($email, DemoWorld::EMAIL_DOMAIN)
+            && (! config('telema.demo_mode') || (config('telema.showcase') && $email === DemoWorld::ADMIN));
+    }
+
     public function needsGuide(): bool
     {
         return $this->isDemo() ? ! session('guide_seen') : $this->getAttribute('guide_seen_at') === null;

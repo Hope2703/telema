@@ -23,6 +23,7 @@ class ReportController
             'month' => $month->format('Y-m'),
             'months' => collect(range(0, 11))->map(fn (int $i) => now()->startOfMonth()->subMonths($i))->map(fn (Carbon $m) => ['value' => $m->format('Y-m'), 'label' => mb_ucfirst($m->translatedFormat('F Y'))]),
             'report' => $this->report->build($month, $request->user()),
+            'history' => $this->report->history($month, $request->user()),
         ]);
     }
 

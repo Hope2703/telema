@@ -4,7 +4,8 @@
 
 1. Lancez `npm run local`, puis MailHog si vous voulez montrer les e-mails.
 2. Ouvrez <http://localhost:8000/demo> en plein écran (F11).
-3. Appuyez sur « Réinitialiser ». Le téléphone et la carte sont prêts.
+3. C'est prêt : l'histoire repart toujours des mêmes données. Pour tout remettre à zéro, entrez comme administrateur, puis
+   appuyez sur « Réinitialiser » dans cette page.
 
 ## Pendant
 
@@ -41,7 +42,8 @@ Rien ne vient d'Internet : ni la carte, ni les polices, ni les images. Coupez le
 l'ordinateur.
 
 - **Le direct est coupé ?** L'écran passe seul à une actualisation toutes les 15 secondes. Dites-le, c'est un point fort.
-- **Une étape bloque ?** « Recommencer » remet tout à zéro et relance l'histoire.
+- **Une étape bloque ?** « Recommencer » relance l'histoire depuis le début.
+- **« Un autre visiteur joue l'histoire » ?** Une seule histoire à la fois. Attendez 45 secondes.
 - **L'ordinateur lâche ?** Racontez avec les images de `docs/captures`, dans l'ordre : `signalement`, `hors-ligne`, `derniere-couveuse`, `national`.
 
 ## Questions probables du public

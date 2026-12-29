@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Staff;
 use App\Models\Hospital;
 use App\Services\NationalSnapshot;
 use App\Services\Statistics;
+use App\Services\Trends;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -15,7 +16,7 @@ class NationalController
 {
     public function __construct(private readonly NationalSnapshot $snapshot) {}
 
-    public function index(Request $request): Response
+    public function index(Request $request, Trends $trends): Response
     {
         $filters = $this->filters($request);
         // On commence par Kinshasa. « Tout le pays » est à un appui, et reste le choix si Kinshasa est vide.
@@ -25,6 +26,8 @@ class NationalController
 
         return Inertia::render('National', [
             'initial' => $this->snapshot->build($filters), 'filters' => $filters, 'definitions' => Statistics::DEFINITIONS,
+            // Relu seulement quand un événement arrive : la carte, elle, reste légère.
+            'trends' => fn () => $trends->build($filters['province'] ? array_values(Hospital::query()->where('province_code', $filters['province'])->pluck('id')->all()) : null, $filters['type']),
             'provinces' => NationalSnapshot::provinces(), 'types' => NationalSnapshot::types(),
         ]);
     }

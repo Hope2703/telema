@@ -32,6 +32,37 @@ async function page(request) {
     return (await shell()) ?? network;
 }
 
+/**
+ * Page fermée : le navigateur réveille ce programme quand le réseau revient (Chrome et Android).
+ * Seuls les signalements partent d'ici : ils n'ont pas besoin de compte. L'identifiant empêche tout doublon.
+ */
+const base = () => new Promise((ok, no) => { const r = indexedDB.open('telema', 1); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); r.onupgradeneeded = () => r.transaction.abort(); });
+const outbox = (db, mode, work) => new Promise((ok, no) => { const tx = db.transaction('outbox', mode); const r = work(tx.objectStore('outbox')); tx.oncomplete = () => ok(r.result); tx.onabort = tx.onerror = () => no(tx.error); });
+
+async function sendReports() {
+    const db = await base();
+    try {
+        const waiting = (await outbox(db, 'readonly', (s) => s.getAll())).filter((i) => i.kind === 'report' && (i.state === 'queued' || i.state === 'sending'));
+        for (const item of waiting) {
+            const form = new FormData();
+            for (const [k, v] of Object.entries(item.fields)) form.set(k, v);
+            form.set('uuid', item.uuid);
+            form.set('happened_at', item.createdAt);
+            form.set('client_now', new Date().toISOString());
+            if (item.photo) form.set('photo', new Blob([item.photo], { type: 'image/jpeg' }), 'photo.jpg');
+            const response = await fetch('/public/reports', { method: 'POST', body: form, headers: { Accept: 'application/json' } });
+            // Autre réponse : la page décidera, avec un message lisible. Le navigateur, lui, réessaiera plus tard.
+            if (!response.ok) throw new Error(String(response.status));
+            const { outcome, ref } = await response.json();
+            await outbox(db, 'readwrite', (s) => s.put({ ...item, state: 'received', outcome, ref, attempts: item.attempts + 1, receivedAt: new Date().toISOString(), photo: undefined }));
+        }
+    } finally { db.close(); }
+}
+
+self.addEventListener('sync', (event) => {
+    if (event.tag === 'telema-envoi') event.waitUntil(navigator.locks.request('telema-outbox', sendReports));
+});
+
 self.addEventListener('fetch', (event) => {
     const { request } = event;
     const url = new URL(request.url);

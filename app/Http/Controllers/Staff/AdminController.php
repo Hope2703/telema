@@ -74,6 +74,8 @@ class AdminController
     private function protectAdmins(Request $request, User $target): void
     {
         abort_if($target->isAdmin() && ! $request->user()->isAdmin(), 403, 'Seul un administrateur modifie un compte administrateur.');
+        // En ligne, un visiteur ne doit pas pouvoir fermer la porte aux suivants.
+        abort_if(config('telema.showcase') && $target->isDemo(), 403, 'Ce compte de test est partagé par tous les visiteurs : il ne se modifie pas ici.');
     }
 
     /** @return list<Role> */

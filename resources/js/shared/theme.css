@@ -2,8 +2,7 @@
 @source '../';
 
 @font-face { font-family: 'Bricolage'; src: url('@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; font-display: swap; }
-@font-face { font-family: 'Atkinson'; src: url('@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'Atkinson'; src: url('@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-700-normal.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Figtree'; src: url('@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2') format('woff2'); font-weight: 300 900; font-display: swap; }
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -24,13 +23,15 @@
     --color-info-wash: var(--info-wash);
     --color-on: var(--on);
     --font-title: 'Bricolage', system-ui, sans-serif;
-    --font-sans: 'Atkinson', system-ui, sans-serif;
+    --font-sans: 'Figtree', system-ui, sans-serif;
 }
 
 :root {
     --ground: #f4f7f5; --panel: #ffffff; --ink: #14211b; --mute: #4c5c54; --line: #d8e0db; --edge: #75857c;
     --up: #0b6b4f; --down: #c93418; --wait: #8a5a00; --info: #2f5fb3;
     --up-wash: #e2f0ea; --down-wash: #fdf0ec; --wait-wash: #f7eeda; --info-wash: #e6edf9; --on: #ffffff;
+    /* Paire vérifiée pour les daltoniens : signalées, remises en service. */
+    --chart-open: #c93418; --chart-close: #2f5fb3;
     /* La chute accélère puis rebondit un peu ; la remontée dépasse légèrement avant de se poser. */
     --fall: linear(0, 0.03 12%, 0.13 26%, 0.33 40%, 0.64 53%, 1 64%, 0.955 72%, 0.94 77%, 0.96 83%, 1 91%, 0.992 95%, 1);
     --rise: linear(0, 0.18 10%, 0.52 24%, 0.86 38%, 1.05 50%, 1.075 57%, 1.04 68%, 0.992 80%, 0.994 88%, 1);
@@ -40,6 +41,7 @@
     --ground: #0d1512; --panel: #141f1a; --ink: #e8f0eb; --mute: #a3b4ab; --line: #26352d; --edge: #6f8479;
     --up: #56cfa3; --down: #ff8468; --wait: #e8b04a; --info: #97b8f5;
     --up-wash: #14322a; --down-wash: #3a1c15; --wait-wash: #33270f; --info-wash: #1b2942; --on: #0d1512;
+    --chart-open: #d9553a; --chart-close: #5b87dc;
     color-scheme: dark;
 }
 
@@ -95,6 +97,18 @@
 
 @keyframes enter { from { opacity: 0; transform: translateY(8px); } }
 .enter { animation: enter 320ms var(--glide) backwards; }
+/* Graphiques : une ligne se trace, une barre pousse. Une seule fois, quand on les voit. */
+.draw { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.draw.on { stroke-dashoffset: 0; transition: stroke-dashoffset 1100ms var(--glide); }
+.fade { opacity: 0; }
+.fade.on { opacity: 1; transition: opacity 250ms 800ms; }
+.grow { transform: scaleY(0); }
+.grow.on { transform: none; transition: transform 600ms var(--glide); }
+.grow-x { transform: scaleX(0); transform-origin: left; }
+.grow-x.on { transform: none; transition: transform 700ms var(--glide); }
+/* Les lignes d'une liste arrivent l'une après l'autre, sans faire attendre. */
+.cascade > * { animation: enter 380ms var(--glide) backwards; }
+.cascade > :nth-child(2) { animation-delay: 40ms; } .cascade > :nth-child(3) { animation-delay: 80ms; } .cascade > :nth-child(4) { animation-delay: 120ms; } .cascade > :nth-child(5) { animation-delay: 160ms; } .cascade > :nth-child(n + 6) { animation-delay: 200ms; }
 @keyframes pulse-ring { from { transform: scale(0.7); opacity: 0.75; } to { transform: scale(2.1); opacity: 0; } }
 @keyframes spin { to { transform: rotate(360deg); } }
 .spin { animation: spin 900ms linear infinite; }
@@ -103,8 +117,10 @@
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    *, *::before, *::after { transition-delay: 0s !important; animation-delay: 0s !important; }
     .mach .fig { transition: none !important; }
 }
+@media print { .draw { stroke-dashoffset: 0; } .grow, .grow-x { transform: none; } .fade { opacity: 1; } }
 
 /* Commandes de la carte, aux couleurs de l'application */
 .maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib { background: color-mix(in oklab, var(--panel) 88%, transparent); color: var(--mute); font-family: var(--font-sans); }

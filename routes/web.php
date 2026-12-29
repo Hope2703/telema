@@ -49,7 +49,6 @@ Route::withoutMiddleware('web')->group(function () {
     Route::get('/fhir/StructureDefinition/operational-state', fn () => response()->json(FhirDevice::stateDefinition(), 200, ['Content-Type' => 'application/fhir+json']));
     Route::get('/fhir/ValueSet/operational-state', fn () => response()->json(FhirDevice::valueSet(), 200, ['Content-Type' => 'application/fhir+json']));
     Route::get('/fhir/CodeSystem/{id}', fn (string $id) => response()->json(FhirDevice::codeSystem($id) ?? abort(404), 200, ['Content-Type' => 'application/fhir+json']));
-    Route::get('/openapi.json', fn () => response()->file(resource_path('openapi.json'), ['Content-Type' => 'application/json']));
 });
 
 // --- Connexion ---
@@ -71,7 +70,7 @@ Route::middleware('demo')->prefix('demo')->group(function () {
     Route::get('/', [DemoController::class, 'index']);
     Route::get('/donnees', [DemoController::class, 'data'])->middleware('throttle:demo');
     Route::post('/etape', [DemoController::class, 'step'])->middleware('throttle:demo');
-    Route::post('/reinitialiser', [DemoController::class, 'reset'])->middleware('throttle:demo-reset');
+    Route::post('/reinitialiser', [DemoController::class, 'reset'])->middleware(['auth', 'role:admin', 'throttle:demo-reset']);
 });
 
 Route::middleware('auth')->group(function () {
@@ -151,6 +150,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/api-jetons', [AdminController::class, 'tokens']);
         Route::post('/api-jetons', [AdminController::class, 'createToken']);
         Route::delete('/api-jetons/{id}', [AdminController::class, 'revokeToken']);
+        Route::get('/openapi.json', fn () => response()->file(resource_path('openapi.json'), ['Content-Type' => 'application/json']));
         Route::get('/api-documentation', fn () => Inertia::render('ApiDocs', ['spec' => json_decode((string) file_get_contents(resource_path('openapi.json')), true)]));
     });
 });

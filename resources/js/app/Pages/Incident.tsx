@@ -36,7 +36,7 @@ export default function Incident({ incident: i, reports, parts, journal, alerts,
                             <p>{i.severity === 'down' ? 'Ne marche plus' : 'Marche mal'}, {i.symptom.toLowerCase()}</p>
                             <p className="text-mute">{i.hospital}, {i.machine.service} · {i.model}</p>
                             <p className="text-mute">Signalée {ago(i.since)} · suivi {i.ref}{i.assignee && ` · ${i.assignee}${i.status === 'assigned' ? (i.accepted ? ', a accepté' : ', pas encore accepté') : ''}`}</p>
-                            {i.rejected_reason && <p className="mt-1"><strong>Motif du rejet :</strong> {i.rejected_reason}</p>}
+                            {i.rejected_reason && <p className="mt-1"><strong>Motif du rejet :</strong> {i.rejected_reason}</p>}
                         </div>
                     </section>
 

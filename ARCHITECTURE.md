@@ -22,9 +22,11 @@ Téléphone (QR)          Navigateur (hôpital, agence, admin)
 | `app/Services/AlertRules.php` | Dernière machine debout, escalade, répétition, pièce jumelle |
 | `app/Services/FieldActions.php` | Actions du technicien reçues après une coupure, conflits |
 | `app/Services/DemoWorld.php` | Données fictives et comptes de test, toujours identiques |
+| `app/Services/Trends.php` | Chiffres des graphiques, tirés de l'histoire des états et des pannes |
 | `app/Models/VisibleToUser.php` | Filtre unique qui sépare les hôpitaux |
 | `resources/js/field` | Téléphone : signaler, suivre, espace technicien, hors ligne |
 | `resources/js/app` | Écrans hôpital, agence, administrateur, démonstration |
+| `resources/js/app/ui/Chart.tsx` | Les graphiques, en SVG, chacun avec son tableau |
 | `resources/js/shared` | Dessin des machines, couleurs, temps réel |
 | `scripts` | Installation, lancement local, serveur des tests, captures |
 

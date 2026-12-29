@@ -19,7 +19,7 @@ class JournalText
         return [
             'id' => $j->id,
             'type' => $j->type,
-            'text' => self::text($j, $d),
+            'text' => self::text($j, $public ? array_diff_key($d, ['technician' => 0]) : $d),
             'detail' => $public ? null : $detail,
             // Le suivi public ne donne pas de nom de personne.
             'actor' => $public ? ($j->user_id ? 'Équipe de l\'hôpital' : 'Signaleur') : $j->actor,

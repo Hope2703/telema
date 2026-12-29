@@ -19,7 +19,7 @@ export default function Machines({ page, filters, types, canManage }: { page: Pa
             </div>
             <p className="mb-2 text-mute" role="status">{page.total} {page.total > 1 ? 'machines' : 'machine'}</p>
             <div className="panel overflow-hidden">
-                {page.rows.length ? <ul className="divide-y divide-line">{page.rows.map((m) => (
+                {page.rows.length ? <ul className="cascade divide-y divide-line">{page.rows.map((m) => (
                     <li key={m.id}><Link href={`/machines/${m.id}`} className="group flex items-center gap-4 px-4 py-2.5 transition-colors duration-150 hover:bg-ground">
                         <Machine type={m.type} status={m.status} size={52} ground />
                         <span className="min-w-0 flex-1 sm:grid sm:grid-cols-[1.4fr_1fr] sm:items-center sm:gap-4">

@@ -49,7 +49,7 @@ export const ln: Texts = {
     or: 'to',
     closeCamera: 'Kanga camera',
     noCamera: 'Camera efungwami te',
-    noCameraHelp: 'Navigateur eboyi yango. Mpo na kopesa nzela: fina cadenas pembeni ya adresse, na nsima « Caméra », na nsima « Autoriser ». Zonga awa mpe meka lisusu.',
+    noCameraHelp: 'Navigateur eboyi yango. Mpo na kopesa nzela: fina cadenas pembeni ya adresse, na nsima « Caméra », na nsima « Autoriser ». Zonga awa mpe meka lisusu.',
     noCameraHttps: 'Camera esalaka kaka na adresse https. Koma kode ya mokuse.',
     typeCode: 'Koma kode',
     sample: 'Ozali na etiketi te?',
